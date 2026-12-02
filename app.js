@@ -1,4 +1,4 @@
-/* STADES 3M – application – version 4.23.2 */
+/* STADES 3M – application – version 4.24.0 */
 const INVITE=/type=(invite|recovery)/.test(location.hash); // lien d'invitation reçu par e-mail
 const ENVS = window.STADES_ENVS, TITRE0 = document.title;
 function envDuLien(){ // lien d'invitation ou de réinitialisation : la base est déduite de l'émetteur du jeton
@@ -170,7 +170,7 @@ async function phCompress(file,max){let bmp;
  if(bmp.close)bmp.close();throw new Error(`Impossible de réduire cette photo à ${phKo(max)} Ko`)}
 async function phPut(col,id,p,opt){opt=opt||{};const k=col==="ticket_id"?"t":"i",path=`${k}${id}/${crypto.randomUUID()}.jpg`;
  try{const up=await sb.storage.from("photos").upload(path,p.blob,{contentType:"image/jpeg",upsert:false});if(up.error)throw up.error;
-  const ins=await sb.from("photos").insert({[col]:id,chemin:path,taille_octets:p.blob.size,largeur:p.w,hauteur:p.h,cloture:!!opt.cloture});
+  const ins=await sb.from("photos").insert({[col]:id,chemin:path,taille_octets:p.blob.size,largeur:p.w,hauteur:p.h,cloture:!!opt.cloture});if(!ins.error)PHAS[col==="ticket_id"?"t":"i"].add(id);
   if(ins.error){await sb.from("photos_supprimees").insert({chemin:path});await phVider();throw ins.error}return null}catch(e){return errMsg(e)}}
 async function phSend(k,id,files,msg,opt){opt=opt||{};const col=k==="t"?"ticket_id":"intervention_id",bad=[];let ok=0;
  for(let i=0;i<files.length;i++){const f=files[i],pre=`Photo ${i+1}/${files.length} : `;
@@ -266,15 +266,15 @@ async function exportLocal(btn){const m=$("dmsg"),old=btn.textContent;btn.disabl
     else{const r=await sb.storage.from("photos").download(p.chemin);if(r.error||!r.data)throw new Error("absente");buf=new Uint8Array(await r.data.arrayBuffer());telech++}
     await zip.add("photos/"+p.chemin,buf)}catch(_){manq.push(p.chemin)}}
   m.textContent="Écriture des données…";
-  const hist=((prev&&prev.copies)||[]).concat([{date:new Date().toISOString(),version:"4.23.2",environnement:ENV,tickets:tables.tickets.length,interventions:tables.interventions.length,photos:tables.photos.length-manq.length,photos_ajoutees:telech,cumul:!!prev}]);
-  await zip.add("donnees.json",enc.encode(JSON.stringify({application:"STADES 3M",type:"export-consultable",version:"4.23.2",date:new Date().toISOString(),environnement:ENV,photos_manquantes:manq,copies:hist,tables})));
+  const hist=((prev&&prev.copies)||[]).concat([{date:new Date().toISOString(),version:"4.24.0",environnement:ENV,tickets:tables.tickets.length,interventions:tables.interventions.length,photos:tables.photos.length-manq.length,photos_ajoutees:telech,cumul:!!prev}]);
+  await zip.add("donnees.json",enc.encode(JSON.stringify({application:"STADES 3M",type:"export-consultable",version:"4.24.0",date:new Date().toISOString(),environnement:ENV,photos_manquantes:manq,copies:hist,tables})));
   try{const r=await fetch("consultation/consulter.html");if(r.ok)await zip.add("consulter.html",new Uint8Array(await r.arrayBuffer()))}catch(_){}
   await zip.add("LISEZ-MOI.txt",enc.encode(LISEZ_LOCAL));await zip.end();if(w){await w.close();w=null}if(parts)dlB(new Blob(parts,{type:"application/zip"}),name);
   m.style.color="var(--ok)";m.textContent=`Copie ${prev?"mise à jour":"créée"} : ${tables.tickets.length} ticket(s), ${tables.interventions.length} intervention(s), ${tables.photos.length-manq.length} photo(s)`+(prev?` (${telech} nouvelle(s), ${copiees} reprise(s) de la copie précédente)`:"")+"."+(manq.length?` ${manq.length} photo(s) introuvable(s) (listées dans le fichier).`:"")+" Conservez ce nouveau ZIP ; l'ancien peut être supprimé une fois vérifié."}
  catch(e){if(w)try{await w.abort()}catch(_){}m.style.color="";m.textContent="Copie impossible : "+errMsg(e)}
  btn.disabled=false;btn.textContent=old}
 $("exl").onclick=()=>exportLocal($("exl"));
-$("bkp").onclick=async()=>{const m=$("dmsg");m.style.color="";try{const o={application:"STADES 3M",type:"sauvegarde",version:"4.23.2",date:new Date().toISOString(),tables:{}};for(const t of TBX()){m.textContent="Export : "+t+"…";o.tables[t]=await tbl(t,OB[t]||"id")}
+$("bkp").onclick=async()=>{const m=$("dmsg");m.style.color="";try{const o={application:"STADES 3M",type:"sauvegarde",version:"4.24.0",date:new Date().toISOString(),tables:{}};for(const t of TBX()){m.textContent="Export : "+t+"…";o.tables[t]=await tbl(t,OB[t]||"id")}
  dl(o,`stades3m_sauvegarde_${today()}.json`);m.style.color="var(--ok)";m.textContent="Sauvegarde téléchargée : conservez le fichier en lieu sûr (il contient des données personnelles)."+(PH()?" Les fichiers des photos ne sont pas inclus (seule leur liste l'est) : ils sont dans le stockage Supabase et dans les archives.":"")}catch(e){m.textContent=errMsg(e)}};
 let CAND=null;
 $("acand").onclick=async()=>{$("dmsg").textContent="";const {data,error}=await sb.rpc("archive_candidats",{p_mois_tickets:+$("amt").value,p_mois_audit:+$("ama").value});if(error){$("dmsg").style.color="";$("dmsg").textContent=errMsg(error);return}
@@ -443,6 +443,9 @@ async function start(){
 $("vas").onchange=()=>{view=$("vas").value;$("ad").classList.add("hide");render()};
 $("adm").onclick=()=>{$("ad").classList.toggle("hide");render();if(!$("ad").classList.contains("hide"))loadAdmin()};
 
+const PHAS={t:new Set(),i:new Set()};
+async function phIdx(){if(!PH())return;const t=new Set(),i=new Set();for(let n=0;;n+=1000){const {data,error}=await sb.from("photos").select("ticket_id,intervention_id").order("id").range(n,n+999);if(error)return;data.forEach(r=>{if(r.ticket_id!=null)t.add(r.ticket_id);if(r.intervention_id!=null)i.add(r.intervention_id)});if(data.length<1000)break}PHAS.t=t;PHAS.i=i}
+const CAM='<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Photos" style="vertical-align:-2px;color:#5b6b8c"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>';
 async function load(){
  const [s,t,k]=await Promise.all([sb.from("sites").select("*").order("nom"),sb.from("zones").select("*").order("nom"),allRows("tickets")]);
  if(s.error||t.error||k.error){alert("Erreur de chargement : "+(s.error||t.error||k.error).message);return}
@@ -453,7 +456,7 @@ async function load(){
  if(iv.error||ag.error){alert("Erreur de chargement : "+errMsg(iv.error||ag.error));return}ints=iv.data||[];agents=ag.data||[];const en=await sb.from("entreprises").select("*").order("entreprise");ents=en.data||[];{const mm=await sb.from("modeles_mail").select("*");MM=Object.fromEntries((mm.data||[]).map(m=>[m.cle,m]))}{const pp=await sb.from("plans_preventifs").select("*").order("prochaine_echeance");PL=pp.data||[]}if(["admin","responsable"].includes(me.role)){const pm=await sb.from("plans_modeles").select("*").order("titre");PLM=pm.error?[]:(pm.data||[])}$("ncat").innerHTML=catOpts();$("ncorps").innerHTML=corpsOpts($("ncat").value);
  
  $("ns").innerHTML=sOpts();$("nt2").innerHTML=tOpts($("ns").value);
- render();
+ await phIdx();render();
 }
 
 $("ns").onchange=()=>$("nt2").innerHTML=tOpts($("ns").value);
@@ -535,6 +538,7 @@ const COLS={
  statut:{l:"Statut",c:"nw",v:x=>ST[x.statut],k:x=>Object.keys(ST).indexOf(x.statut),h:x=>`<span class="tag s-${x.statut}">${ST[x.statut]}</span>`},
  site:{...mk("Site",x=>siteN(x.site_id)),c:"lc"},zone:{...mk("Zone",x=>zoneN(x.zone_id)),c:"lc"},local:{...mk("Local",x=>x.local||"—"),c:"lc"},
  titre:{...mk("Ticket",x=>x.titre),c:"tt",lock:1},
+ ph:{l:"Photo",c:"nw ac",v:x=>PHAS.t.has(x.id)?"Oui":"—",k:x=>PHAS.t.has(x.id)?1:0,h:x=>PHAS.t.has(x.id)?CAM:""},
  corps:{...mk("Corps d'état",corpsN),c:"lc"},
  charge:{...mk("En charge",x=>prenom(x.en_charge_nom)),c:"nw"},
  fin:{l:"Fin prévue",c:"nw",v:x=>x.fin_prevue?fdate(x.fin_prevue):"—",k:x=>ts(x.fin_prevue)},
@@ -546,6 +550,7 @@ const entV=x=>{const en=ents.find(e=>e.id===x.entreprise_id);return en?en.entrep
 const ICOLS={
  ref:{l:"N°",c:"nw rf",lock:1,v:x=>x.ref,k:x=>refK(x,1)},
  titre:{...mk("Intervention",x=>x.titre),c:"tt",lock:1},
+ ph:{l:"Photo",c:"nw ac",v:x=>PHAS.i.has(x.id)||(x.ticket_id!=null&&PHAS.t.has(x.ticket_id))?"Oui":"—",k:x=>PHAS.i.has(x.id)||(x.ticket_id!=null&&PHAS.t.has(x.ticket_id))?1:0,h:x=>PHAS.i.has(x.id)||(x.ticket_id!=null&&PHAS.t.has(x.ticket_id))?CAM:""},
  etat:{l:"État",c:"nw",v:x=>ET[x.etat],k:x=>Object.keys(ET).indexOf(x.etat),h:x=>`<span class="tag">${ET[x.etat]}</span>`},
  site:{...mk("Site",x=>siteN(x.site_id)),c:"lc"},zone:{...mk("Zone",x=>zoneN(x.zone_id)),c:"lc"},local:{...mk("Local",x=>x.local||"—"),c:"lc"},
  corps:{...mk("Corps d'état",corpsN),c:"lc"},
@@ -553,8 +558,8 @@ const ICOLS={
  duree:{l:"Durée",c:"nw",v:x=>fduree(x.duree_j),k:x=>+x.duree_j||0},
  ent:{...mk("Entreprise",entV),c:"lc"},
  resp:{...mk("Responsable",x=>prenom(x.responsable_nom)),c:"nw"}};
-Object.entries({ref:92,sens:85,priorite:95,statut:105,site:120,zone:105,local:105,titre:230,corps:120,charge:100,fin:100,par:95,date:95}).forEach(([k,w])=>COLS[k].w=w);
-Object.entries({ref:110,titre:230,etat:110,site:120,zone:105,local:105,corps:120,fin:150,duree:75,ent:140,resp:95}).forEach(([k,w])=>ICOLS[k].w=w);
+Object.entries({ref:92,sens:85,priorite:95,statut:105,site:120,zone:105,local:105,titre:230,ph:58,corps:120,charge:100,fin:100,par:95,date:95}).forEach(([k,w])=>COLS[k].w=w);
+Object.entries({ref:110,titre:230,ph:58,etat:110,site:120,zone:105,local:105,corps:120,fin:150,duree:75,ent:140,resp:95}).forEach(([k,w])=>ICOLS[k].w=w);
 const TPL={controle_periodique:"Contrôle périodique",maintenance:"Maintenance"};
 const PCOLS={
  titre:{...mk("Contrôle",p=>p.titre),c:"tt",lock:1,h:p=>`<b>${esc(p.titre)}</b>`},
@@ -988,7 +993,7 @@ document.querySelectorAll("dialog").forEach(d=>{if(d.id==="dPw")return;d.addEven
 const catOpts=()=>cats.map(c=>`<option value="${c.id}">${esc(c.nom)}</option>`).join("");
 const corpsOpts=cid=>`<option value="">— Choisir un corps d'état —</option>`+corps.filter(x=>x.actif!==false&&x.categorie_id==cid).map(x=>`<option value="${x.id}">${esc(x.nom)}</option>`).join("");
 $("ncat").onchange=()=>$("ncorps").innerHTML=corpsOpts($("ncat").value);
-// ===== COMPTEURS D'EAU (4.23.2) =====
+// ===== COMPTEURS D'EAU (4.24.0) =====
 const CPOK=()=>["admin","supervision"].includes(role()),canCp=()=>role()==="admin";
 const CCOLS={
  nom:{...mk("Compteur",s=>s.c.nom+(s.c.actif?"":" (inactif)")),c:"tt",lock:1,h:s=>`<b>${esc(s.c.nom)}</b>${s.c.actif?"":" (inactif)"}`},
