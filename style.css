@@ -1,4 +1,4 @@
-/* STADES 3M – feuille de style – version 4.25.0 */
+/* STADES 3M – feuille de style – version 4.26.0 */
 :root{--bg:#eef1f7;--ink:#1c2b33;--mute:#5d6e77;--line:#d3d9e6;--accent:#102d69;--warn:#c8641b;--bad:#b3261e;--ok:#2f7d4f;font-family:"Segoe UI",system-ui,sans-serif}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-size:15px}
 header{background:var(--accent);color:#fff;padding:10px 20px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
@@ -119,12 +119,12 @@ table.cpt{width:100%;border-collapse:collapse;font-size:14px}.cpt th,.cpt td{pad
 /* 4.15.0 : les boutons d'action ne sont jamais tronqués par « … » */
 .rt td.ac{overflow:visible;text-overflow:clip}
 
-/* 4.25.0 – alerte ticket sensible */
+/* 4.26.0 – alerte ticket sensible */
 #sensb{background:#b3261e;color:#fff;padding:8px 16px;font-weight:600}#sensb .sb1{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:3px 0}#sensb button{background:#fff;color:#b3261e;border:0;padding:4px 10px;border-radius:6px;font-weight:700;cursor:pointer}
 
-/* 4.25.0 – case « ticket sensible » mise en évidence */
+/* 4.26.0 – case « ticket sensible » mise en évidence */
 label.ck.sens{display:flex;align-items:flex-start;gap:8px;margin:0 0 10px;padding:6px 10px;border:1px solid #e6cfcc;border-radius:8px;background:#fcf6f5;color:#7a2a24;font-weight:600;font-size:13.5px;cursor:pointer}label.ck.sens input{width:18px;height:18px;margin-top:1px;accent-color:#b3261e;flex:none}label.ck.sens small{display:block;margin-top:1px;font-weight:400;font-size:12px;color:#6b6b6b}
-/* 4.25.0 – graphiques de consommation par site et global */
+/* 4.26.0 – graphiques de consommation par site et global */
 .cpgr{margin:2px 0}
 #cp_gr .dper button{flex:0 0 auto}
 .rt td[data-k=ph]{text-align:center}

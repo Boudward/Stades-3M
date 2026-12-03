@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- STADES 3M – version 4.21.0 (24/11/2026) – page publique de saisie d'index de compteur d'eau (production par défaut ; ?e=test pour la base de test) -->
+<!-- STADES 3M – version 4.26.0 (03/12/2026) – page publique de saisie d'index de compteur d'eau (production par défaut ; ?e=test pour la base de test) -->
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><title>Relevé de compteur</title>
 <style>
@@ -30,7 +30,11 @@ button:disabled{opacity:.5}
   <input id="ix" class="big" inputmode="decimal" placeholder="ex. 12345,678" required>
   <p class="mute" style="margin:6px 0 0">Recopiez les chiffres noirs (m³). Les chiffres rouges sont les litres : facultatifs, à saisir après la virgule.</p>
   <label for="nm">Votre nom</label><input id="nm" maxlength="60" autocomplete="name" required placeholder="Prénom Nom">
-  <div id="geo" class="hide" style="margin-top:16px;padding:12px;border:1px dashed var(--line);border-radius:10px">
+  <div id="loc" class="hide" style="margin-top:16px;padding:12px;border:1px dashed var(--line);border-radius:10px">
+   <div class="mute">L'emplacement de ce compteur n'est pas complètement renseigné. Si vous le connaissez, indiquez-le (facultatif).</div>
+   <div id="lzb" class="hide"><label for="lz">Zone</label><select id="lz"><option value="">— Je ne sais pas —</option></select></div>
+   <div id="llb" class="hide"><label for="ll">Local</label><input id="ll" maxlength="80" placeholder="ex. Local technique, vestiaires visiteurs"></div></div>
+ <div id="geo" class="hide" style="margin-top:16px;padding:12px;border:1px dashed var(--line);border-radius:10px">
    <div class="mute">La position de ce compteur n'est pas encore enregistrée. Si vous êtes à côté du compteur, vous pouvez l'enregistrer.</div>
    <button id="gob" type="button" style="background:#fff;color:var(--accent);border:1px solid var(--accent);margin-top:10px">📍 Enregistrer la position du compteur</button>
    <div id="gm" class="msg hide" role="status"></div></div>
@@ -56,7 +60,10 @@ let c,hors=false;
 try{const {data,error}=await sb.rpc("compteur_public",{p_token:tok,p_appareil:app});if(error)throw error;c=data;if(c){c.__e=TST?"test":"prod";try{localStorage.setItem(CK,JSON.stringify(c))}catch(e){}}}
 catch(e){if(isNet(e)){try{c=JSON.parse(localStorage.getItem(CK)||"null")}catch(_){c=null}hors=!!c;if(!c){$("load").textContent="Pas de réseau, et ce compteur n'a encore jamais été ouvert sur ce téléphone. Réessayez avec du réseau.";return}}else{$("load").textContent="Service indisponible, réessayez plus tard.";return}}
 if(!c){show("nok");return}if(c.bloque){show("bloque");return}
-$("cn").textContent=c.nom;$("cs").textContent=[c.site,c.local].filter(Boolean).join(" · ");
+$("cn").textContent=c.nom;$("cs").textContent=[c.site,c.zone,c.local].filter(Boolean).join(" · ");
+const needZ=!c.zone&&Array.isArray(c.zones)&&c.zones.length>0,needL=!(c.local&&c.local.trim());
+if(needZ){$("lz").innerHTML='<option value="">— Je ne sais pas —</option>'+c.zones.map(z=>`<option value="${z.id}">${String(z.nom).replace(/[&<>"]/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[m]))}</option>`).join("")}
+$("lzb").classList.toggle("hide",!needZ);$("llb").classList.toggle("hide",!needL);$("loc").classList.toggle("hide",!(needZ||needL));
 $("cd").textContent=c.dernier_index!=null?`Dernier relevé : ${fmt(c.dernier_index)} m³ le ${new Date(c.dernier_at).toLocaleDateString("fr-FR")}`:"Aucun relevé enregistré pour l'instant.";
 show("f");$("geo").classList.toggle("hide",!!c.geo);
 const msg=(t,k)=>{const m=$("m");m.className="msg "+(k==="fuite"?"ko fuite":k);m.textContent=t};
@@ -70,7 +77,7 @@ const decr=data=>{const f=data.anomalie==="fuite",b=data.anomalie==="baisse";
 let flushing=false;
 async function flush(){if(flushing||!navigator.onLine&&qget().length===0)return;flushing=true;let sent=0,fuite=null,bad=null;
  try{for(;;){const it=qget().find(x=>x.e===EK);if(!it)break;let r;
-   try{r=await sb.rpc("releve_saisir",{p_token:it.t,p_index:it.v,p_appareil:app,p_nom:it.n,p_at:it.at});if(r.error)throw r.error}catch(err){break}
+   try{r=await sb.rpc("releve_saisir",{p_token:it.t,p_index:it.v,p_appareil:app,p_nom:it.n,p_at:it.at,p_zone_id:it.z||null,p_local:it.l||null});if(r.error)throw r.error}catch(err){break}
    const d=r.data;if(d&&!d.ok&&(d.code==="limite"||d.code==="appareil"))break;
    qset(qget().filter(x=>x.id!==it.id));
    if(d&&d.ok){sent++;if(d.anomalie==="fuite")fuite=decr(d)}else bad=(d&&d.message)||"Un relevé en attente a été refusé."}}
@@ -81,17 +88,18 @@ $("f").onsubmit=async e=>{e.preventDefault();
  const v=parseFloat($("ix").value.replace(/\s/g,"").replace(",","."));
  if(!isFinite(v)||v<0){msg("Saisissez un index valide.","ko");return}
  if(c.dernier_index!=null&&v<c.dernier_index&&!confirm(`L'index saisi (${fmt(v)}) est inférieur au dernier relevé (${fmt(c.dernier_index)}). L'envoyer quand même ?`))return;
- const nom=$("nm").value.trim();if(nom.length<2){msg("Indiquez votre nom.","ko");$("nm").focus();return}
+ const zid=needZ&&$("lz").value?+$("lz").value:null,loc=needL?$("ll").value.trim().slice(0,80):"",nom=$("nm").value.trim();if(nom.length<2){msg("Indiquez votre nom.","ko");$("nm").focus();return}
  $("go").disabled=true;
  try{try{localStorage.setItem("stades_releve_nom",nom)}catch(e){}document.cookie="stades_nom="+encodeURIComponent(nom)+"; max-age=31536000; path=/; SameSite=Lax";
   let data;
-  try{if(!navigator.onLine)throw new Error("Failed to fetch");const r=await sb.rpc("releve_saisir",{p_token:tok,p_index:v,p_appareil:app,p_nom:nom});if(r.error)throw r.error;data=r.data}
+  try{if(!navigator.onLine)throw new Error("Failed to fetch");const r=await sb.rpc("releve_saisir",{p_token:tok,p_index:v,p_appareil:app,p_nom:nom,p_zone_id:zid,p_local:loc||null});if(r.error)throw r.error;data=r.data}
   catch(err){if(!isNet(err))throw err;
-   qset(qget().concat([{id:Date.now()+"-"+Math.random().toString(36).slice(2,8),e:EK,t:tok,v,n:nom,at:new Date().toISOString()}]));pend();$("ix").value="";
+   qset(qget().concat([{id:Date.now()+"-"+Math.random().toString(36).slice(2,8),e:EK,t:tok,v,n:nom,at:new Date().toISOString(),z:zid,l:loc}]));pend();$("ix").value="";
    msg("📶 Pas de réseau : votre relevé est enregistré sur ce téléphone. Il sera envoyé automatiquement dès le retour du réseau (gardez cette page ouverte ou rouvrez-la quand vous aurez du réseau).","wr");return}
   if(data&&data.ok){const [t,k]=decr(data);msg(t,k);
    if(k==="fuite")$("m").scrollIntoView({behavior:"smooth",block:"center"});
-   if(data.statut==="valide"){c.dernier_index=v;c.dernier_at=new Date().toISOString();$("cd").textContent=`Dernier relevé : ${fmt(v)} m³ à l'instant`;try{localStorage.setItem(CK,JSON.stringify(c))}catch(e){}}$("ix").value="";return}
+   if(data.statut==="valide"){c.dernier_index=v;c.dernier_at=new Date().toISOString();$("cd").textContent=`Dernier relevé : ${fmt(v)} m³ à l'instant`;try{localStorage.setItem(CK,JSON.stringify(c))}catch(e){}}$("ix").value="";
+   if(zid||loc){if(zid){c.zone=(c.zones.find(z=>z.id===zid)||{}).nom;c.zones=null}if(loc)c.local=loc;try{localStorage.setItem(CK,JSON.stringify(c))}catch(e){}$("cs").textContent=[c.site,c.zone,c.local].filter(Boolean).join(" · ");$("loc").classList.add("hide")}return}
   msg((data&&data.message)||"Enregistrement impossible.","ko");if(data&&data.code==="bloque")show("bloque")}
  catch(err){msg("Enregistrement impossible : vérifiez votre connexion et réessayez.","ko")}
  finally{$("go").disabled=false}};
