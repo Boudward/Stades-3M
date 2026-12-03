@@ -1,4 +1,4 @@
-/* STADES 3M – application – version 4.26.0 */
+/* STADES 3M – application – version 4.27.0 */
 const INVITE=/type=(invite|recovery)/.test(location.hash); // lien d'invitation reçu par e-mail
 const ENVS = window.STADES_ENVS, TITRE0 = document.title;
 function envDuLien(){ // lien d'invitation ou de réinitialisation : la base est déduite de l'émetteur du jeton
@@ -266,15 +266,15 @@ async function exportLocal(btn){const m=$("dmsg"),old=btn.textContent;btn.disabl
     else{const r=await sb.storage.from("photos").download(p.chemin);if(r.error||!r.data)throw new Error("absente");buf=new Uint8Array(await r.data.arrayBuffer());telech++}
     await zip.add("photos/"+p.chemin,buf)}catch(_){manq.push(p.chemin)}}
   m.textContent="Écriture des données…";
-  const hist=((prev&&prev.copies)||[]).concat([{date:new Date().toISOString(),version:"4.26.0",environnement:ENV,tickets:tables.tickets.length,interventions:tables.interventions.length,photos:tables.photos.length-manq.length,photos_ajoutees:telech,cumul:!!prev}]);
-  await zip.add("donnees.json",enc.encode(JSON.stringify({application:"STADES 3M",type:"export-consultable",version:"4.26.0",date:new Date().toISOString(),environnement:ENV,photos_manquantes:manq,copies:hist,tables})));
+  const hist=((prev&&prev.copies)||[]).concat([{date:new Date().toISOString(),version:"4.27.0",environnement:ENV,tickets:tables.tickets.length,interventions:tables.interventions.length,photos:tables.photos.length-manq.length,photos_ajoutees:telech,cumul:!!prev}]);
+  await zip.add("donnees.json",enc.encode(JSON.stringify({application:"STADES 3M",type:"export-consultable",version:"4.27.0",date:new Date().toISOString(),environnement:ENV,photos_manquantes:manq,copies:hist,tables})));
   try{const r=await fetch("consultation/consulter.html");if(r.ok)await zip.add("consulter.html",new Uint8Array(await r.arrayBuffer()))}catch(_){}
   await zip.add("LISEZ-MOI.txt",enc.encode(LISEZ_LOCAL));await zip.end();if(w){await w.close();w=null}if(parts)dlB(new Blob(parts,{type:"application/zip"}),name);
   m.style.color="var(--ok)";m.textContent=`Copie ${prev?"mise à jour":"créée"} : ${tables.tickets.length} ticket(s), ${tables.interventions.length} intervention(s), ${tables.photos.length-manq.length} photo(s)`+(prev?` (${telech} nouvelle(s), ${copiees} reprise(s) de la copie précédente)`:"")+"."+(manq.length?` ${manq.length} photo(s) introuvable(s) (listées dans le fichier).`:"")+" Conservez ce nouveau ZIP ; l'ancien peut être supprimé une fois vérifié."}
  catch(e){if(w)try{await w.abort()}catch(_){}m.style.color="";m.textContent="Copie impossible : "+errMsg(e)}
  btn.disabled=false;btn.textContent=old}
 $("exl").onclick=()=>exportLocal($("exl"));
-$("bkp").onclick=async()=>{const m=$("dmsg");m.style.color="";try{const o={application:"STADES 3M",type:"sauvegarde",version:"4.26.0",date:new Date().toISOString(),tables:{}};for(const t of TBX()){m.textContent="Export : "+t+"…";o.tables[t]=await tbl(t,OB[t]||"id")}
+$("bkp").onclick=async()=>{const m=$("dmsg");m.style.color="";try{const o={application:"STADES 3M",type:"sauvegarde",version:"4.27.0",date:new Date().toISOString(),tables:{}};for(const t of TBX()){m.textContent="Export : "+t+"…";o.tables[t]=await tbl(t,OB[t]||"id")}
  dl(o,`stades3m_sauvegarde_${today()}.json`);m.style.color="var(--ok)";m.textContent="Sauvegarde téléchargée : conservez le fichier en lieu sûr (il contient des données personnelles)."+(PH()?" Les fichiers des photos ne sont pas inclus (seule leur liste l'est) : ils sont dans le stockage Supabase et dans les archives.":"")}catch(e){m.textContent=errMsg(e)}};
 let CAND=null;
 $("acand").onclick=async()=>{$("dmsg").textContent="";const {data,error}=await sb.rpc("archive_candidats",{p_mois_tickets:+$("amt").value,p_mois_audit:+$("ama").value});if(error){$("dmsg").style.color="";$("dmsg").textContent=errMsg(error);return}
@@ -993,11 +993,13 @@ document.querySelectorAll("dialog").forEach(d=>{if(d.id==="dPw")return;d.addEven
 const catOpts=()=>cats.map(c=>`<option value="${c.id}">${esc(c.nom)}</option>`).join("");
 const corpsOpts=cid=>`<option value="">— Choisir un corps d'état —</option>`+corps.filter(x=>x.actif!==false&&x.categorie_id==cid).map(x=>`<option value="${x.id}">${esc(x.nom)}</option>`).join("");
 $("ncat").onchange=()=>$("ncorps").innerHTML=corpsOpts($("ncat").value);
-// ===== COMPTEURS D'EAU (4.26.0) =====
+// ===== COMPTEURS D'EAU (4.27.0) =====
 const CPOK=()=>["admin","supervision"].includes(role()),canCp=()=>role()==="admin";
+function cpF(c){const sv=$("cp_s").value,t=$("cp_t").value;return(!sv||c.site_id==sv)&&(!t||(t==="c")===!!c.concessionnaire)}
 const CCOLS={
  nom:{...mk("Compteur",s=>s.c.nom+(s.c.actif?"":" (inactif)")),c:"tt",lock:1,h:s=>`<b>${esc(s.c.nom)}</b>${s.c.actif?"":" (inactif)"}`},
- ref:{...mk("Réf. concessionnaire",s=>s.c.ref_concessionnaire||"—"),c:"lc"},
+ ref:{...mk("Référence",s=>s.c.ref_concessionnaire||"—"),c:"lc"},
+ typ:{...mk("Type",s=>s.c.concessionnaire?"Concessionnaire":"Divisionnaire"),c:"lc"},
  zone:{...mk("Zone",s=>s.c.zone_id?zoneN(s.c.zone_id):"—"),c:"lc"},local:{...mk("Local",s=>s.c.local||"—"),c:"lc"},
  idx:{l:"Dernier index (m³)",c:"nw num",v:s=>s.lastR?fm3(s.lastR.index_m3):"—",k:s=>s.lastR?+s.lastR.index_m3:-1},
  rel:{l:"Relevé",c:"nw",v:s=>s.lastR?fdate(s.lastR.releve_at):"—",k:s=>s.lastR?ts(s.lastR.releve_at):0},
@@ -1040,7 +1042,7 @@ function renderCp(){const ok=CPOK(),inAdm=!$("ad").classList.contains("hide");
  const sv=$("cp_s").value;$("cp_s").innerHTML=sOpts("Tous les sites");$("cp_s").value=sv;
  if(CPERR){$("cp_gr").innerHTML="";$("cpbody").innerHTML=`<p class="empty">${esc(CPERR)}</p>`;return}
  const q=$("cp_q").value.trim().toLowerCase(),onlyA=$("cp_a").checked;
- let st=CP.filter(c=>(!sv||c.site_id==sv)&&(!q||[c.nom,c.ref_concessionnaire,c.local].join(" ").toLowerCase().includes(q))).map(cpStats);
+ let st=CP.filter(c=>cpF(c)&&(!q||[c.nom,c.ref_concessionnaire,c.local].join(" ").toLowerCase().includes(q))).map(cpStats);
  const nA=st.filter(s=>s.al.length&&s.c.actif).length;if(onlyA)st=st.filter(s=>s.al.length);
  $("cp_n").textContent=`${st.length} compteur(s)${nA?` · ${nA} en alerte`:""}`;
  {const late=CP.filter(c=>c.actif&&c.delai_releve_j&&(!sv||c.site_id==sv)).map(cpStats).map(s=>{const ref=s.lastR?new Date(s.lastR.releve_at):new Date(s.c.created_at),j=Math.floor((Date.now()-ref)/864e5);return{s,j,r:j-s.c.delai_releve_j}}).filter(x=>x.r>0).sort((x,y)=>y.r-x.r);
@@ -1077,7 +1079,7 @@ function cpBars(S,sites,col){const W=720,H=190,n=S.keys.length,at=(k,s)=>(S.by[k
  S.keys.forEach((k,i)=>{let acc=0;sites.forEach(sid=>{const v=at(k,sid);if(v<=0)return;o+=`<rect x="${X(i)+1}" y="${Y(acc+v)}" width="${Math.max(1,bw-2)}" height="${Y(acc)-Y(acc+v)}" fill="${col[sid]}" opacity=".85"><title>${esc(siteN(sid))} – ${esc(S.lab(k))} : ${fm3(v)} m³</title></rect>`;acc+=v})});
  const lx=(i,a)=>`<text x="${a==="end"?X(i)+bw:a==="middle"?X(i)+bw/2:X(i)}" y="${H-6}" text-anchor="${a}" font-size="10">${esc(S.lab(S.keys[i]))}</text>`;
  return o+`<text x="36" y="14" text-anchor="end" font-size="10">${fm3(mx)}</text><text x="36" y="${H-22}" text-anchor="end" font-size="10">0</text>${lx(0,"start")}${n>6?lx(Math.floor(n/2),"middle"):""}${n>1?lx(n-1,"end"):""}</svg>`}
-function cpGraphs(){const el=$("cp_gr");if(!el)return;const sv=$("cp_s").value,ST=CP.filter(c=>!sv||c.site_id==sv).map(cpStats);
+function cpGraphs(){const el=$("cp_gr");if(!el)return;const sv=$("cp_s").value,ST=CP.filter(cpF).map(cpStats);
  if(!ST.length){el.innerHTML="";return}
  const sids=[...new Set(ST.map(s=>s.c.site_id))].sort((a,b)=>siteN(a).localeCompare(siteN(b),"fr")),col={};sids.forEach((x,i)=>col[x]=CPPAL[i%CPPAL.length]);
  const S=cpSeries(ST,CPG),sum=sid=>S.keys.reduce((a,k)=>a+((S.by[k]||{})[sid]||0),0),all=sids.reduce((a,x)=>a+sum(x),0),prev=el.querySelector("details"),op=prev?prev.open:true;
@@ -1114,25 +1116,25 @@ function xlsxBlob(sheets){const enc=new TextEncoder(),X=t=>String(t).replace(/[&
  const b=zipBlob(es);return new Blob([b],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})}
 const cpSiteInfo=id=>{const s=sites.find(x=>x.id==id)||{};return[SCAT[s.categorie_site]||"",s.fonction_comptable??"",s.sous_fonction??""]};
 async function cpExpRel(list,name,btn){if(!list.length)return;const t=btn&&btn.textContent;try{if(btn){btn.disabled=true;btn.textContent="Export…"}const rl=await cpAllRl(list.map(c=>c.id)),SL={valide:"Validé",a_verifier:"À vérifier",rejete:"Rejeté"},
-  rows=[["Site","Catégorie","Fonction comptable","Sous-fonction","Zone","Local","Compteur","Référence concessionnaire","Date du relevé","Index (m³)","Consommation depuis le relevé valide précédent (m³)","Jours écoulés","Consommation moyenne (m³/jour)","Statut","Motif","Source","Saisi par","Appareil"].map(v=>({v,s:"h"}))];
+  rows=[["Site","Catégorie","Fonction comptable","Sous-fonction","Zone","Local","Compteur","Type de compteur","Référence","Date du relevé","Index (m³)","Consommation depuis le relevé valide précédent (m³)","Jours écoulés","Consommation moyenne (m³/jour)","Statut","Motif","Source","Saisi par","Appareil"].map(v=>({v,s:"h"}))];
   list.slice().sort((a,b)=>siteN(a.site_id).localeCompare(siteN(b.site_id),"fr")||a.nom.localeCompare(b.nom,"fr",{numeric:true})).forEach(c=>{let prev=null;const [cs,cz,cl]=cpLoc(c),si=cpSiteInfo(c.site_id);rl.filter(r=>r.compteur_id==c.id).forEach(r=>{let d=null,j=null,cj=null;if(prev&&r.statut!=="rejete"){j=(new Date(r.releve_at)-new Date(prev.releve_at))/864e5;d=+r.index_m3-+prev.index_m3;if(d>=0&&j>0)cj=d/Math.max(j,.5);else d=null}
-   rows.push([cs,...si,cz,cl,c.nom,c.ref_concessionnaire||"",new Date(r.releve_at),{v:+r.index_m3,s:"n3"},d==null?null:{v:d,s:"n3"},j==null?null:{v:j,s:"n1"},cj==null?null:{v:cj,s:"n3"},SL[r.statut]||r.statut,r.motif||"",r.source==="qr"?"QR code":"Saisie manuelle",r.auteur_nom||"",r.appareil_id||""]);if(r.statut==="valide")prev=r})});
-  dlB(xlsxBlob([{name:"Relevés",rows,filter:true,freeze:[0],widths:[22,12,12,12,16,18,24,18,17,12,22,10,14,12,28,16,18,14]}]),name)}catch(e){alert("Export impossible : "+errMsg(e))}finally{if(btn){btn.disabled=false;btn.textContent=t}}}
-function cpExpSyn(){const sv=$("cp_s").value,list=CP.filter(c=>!sv||c.site_id==sv).sort((a,b)=>siteN(a.site_id).localeCompare(siteN(b.site_id),"fr")||a.nom.localeCompare(b.nom,"fr",{numeric:true})),now=new Date(),Y=now.getFullYear(),
+   rows.push([cs,...si,cz,cl,c.nom,c.concessionnaire?"Concessionnaire":"Divisionnaire",c.ref_concessionnaire||"",new Date(r.releve_at),{v:+r.index_m3,s:"n3"},d==null?null:{v:d,s:"n3"},j==null?null:{v:j,s:"n1"},cj==null?null:{v:cj,s:"n3"},SL[r.statut]||r.statut,r.motif||"",r.source==="qr"?"QR code":"Saisie manuelle",r.auteur_nom||"",r.appareil_id||""]);if(r.statut==="valide")prev=r})});
+  dlB(xlsxBlob([{name:"Relevés",rows,filter:true,freeze:[0],widths:[22,12,12,12,16,18,24,15,18,17,12,22,10,14,12,28,16,18,14]}]),name)}catch(e){alert("Export impossible : "+errMsg(e))}finally{if(btn){btn.disabled=false;btn.textContent=t}}}
+function cpExpSyn(){const sv=$("cp_s").value,list=CP.filter(cpF).sort((a,b)=>siteN(a.site_id).localeCompare(siteN(b.site_id),"fr")||a.nom.localeCompare(b.nom,"fr",{numeric:true})),now=new Date(),Y=now.getFullYear(),
   cons=(s,a,b)=>s.iv.reduce((t,v)=>{const o=Math.min(v.t1,b)-Math.max(v.t0,a);return o>0?t+v.d*o/(v.t1-v.t0):t},0),
   ms=[];for(let k=11;k>=0;k--)ms.push([+new Date(now.getFullYear(),now.getMonth()-k,1),+new Date(now.getFullYear(),now.getMonth()-k+1,1)]);
   const ml=ms.map(([a])=>new Date(a).toLocaleDateString("fr-FR",{month:"short",year:"numeric"})),yr=[[+new Date(Y,0,1),+new Date(Y+1,0,1)],[+new Date(Y-1,0,1),+new Date(Y,0,1)]],
   hd=a=>a.map(v=>({v,s:"h"})),nb=v=>({v,s:"n1"}),
   data=list.map(c=>{const s=cpStats(c);return{c,s,m:ms.map(([a,b])=>cons(s,a,b)),y:yr.map(([a,b])=>cons(s,a,b))}}),sum=a=>a.reduce((x,y)=>x+y,0),
-  rc=[hd(["Site","Catégorie","Fonction comptable","Sous-fonction","Zone","Local","Compteur","Référence concessionnaire","Actif","Dernier index (m³)","Date du dernier relevé",...ml,"Total 12 mois (m³)",`Année ${Y} (m³)`,`Année ${Y-1} (m³)`,"Consommation habituelle (m³/jour)","Seuil d'alerte (m³/jour)","Relevés à vérifier","Alertes"])],
+  rc=[hd(["Site","Catégorie","Fonction comptable","Sous-fonction","Zone","Local","Compteur","Type de compteur","Référence","Actif","Dernier index (m³)","Date du dernier relevé",...ml,"Total 12 mois (m³)",`Année ${Y} (m³)`,`Année ${Y-1} (m³)`,"Consommation habituelle (m³/jour)","Seuil d'alerte (m³/jour)","Relevés à vérifier","Alertes"])],
   rs=[hd(["Site","Catégorie","Fonction comptable","Sous-fonction","Compteurs actifs",...ml,"Total 12 mois (m³)",`Année ${Y} (m³)`,`Année ${Y-1} (m³)`])];
- data.forEach(({c,s,m,y})=>{const [cs,cz,cl]=cpLoc(c);rc.push([cs,...cpSiteInfo(c.site_id),cz,cl,c.nom,c.ref_concessionnaire||"",c.actif?"Oui":"Non",s.lastR?{v:+s.lastR.index_m3,s:"n3"}:null,s.lastR?new Date(s.lastR.releve_at):null,...m.map(nb),{v:sum(m),s:"bn"},nb(y[0]),nb(y[1]),s.base==null?null:{v:s.base,s:"n3"},c.seuil_jour_m3==null?null:{v:+c.seuil_jour_m3,s:"n3"},RL.filter(r=>r.compteur_id==c.id&&r.statut==="a_verifier").length,s.al.join(" ; ")])});
+ data.forEach(({c,s,m,y})=>{const [cs,cz,cl]=cpLoc(c);rc.push([cs,...cpSiteInfo(c.site_id),cz,cl,c.nom,c.concessionnaire?"Concessionnaire":"Divisionnaire",c.ref_concessionnaire||"",c.actif?"Oui":"Non",s.lastR?{v:+s.lastR.index_m3,s:"n3"}:null,s.lastR?new Date(s.lastR.releve_at):null,...m.map(nb),{v:sum(m),s:"bn"},nb(y[0]),nb(y[1]),s.base==null?null:{v:s.base,s:"n3"},c.seuil_jour_m3==null?null:{v:+c.seuil_jour_m3,s:"n3"},RL.filter(r=>r.compteur_id==c.id&&r.statut==="a_verifier").length,s.al.join(" ; ")])});
  const bs={};data.forEach(d=>(bs[d.c.site_id]=bs[d.c.site_id]||[]).push(d));
  const tm=ms.map(()=>0);let ty=[0,0];
  Object.keys(bs).sort((a,b)=>siteN(a).localeCompare(siteN(b),"fr")).forEach(id=>{const L=bs[id],m=ms.map((_,i)=>sum(L.map(d=>d.m[i]))),y=[0,1].map(i=>sum(L.map(d=>d.y[i])));m.forEach((v,i)=>tm[i]+=v);ty[0]+=y[0];ty[1]+=y[1];rs.push([siteN(id),...cpSiteInfo(id),L.filter(d=>d.c.actif).length,...m.map(nb),{v:sum(m),s:"bn"},nb(y[0]),nb(y[1])])});
  rs.push([{v:"TOTAL",s:"b"},"","","","",...tm.map(v=>({v,s:"bn"})),{v:sum(tm),s:"bn"},{v:ty[0],s:"bn"},{v:ty[1],s:"bn"}]);
  const notes=[[{v:"Notes",s:"b"}],["Export du "+now.toLocaleString("fr-FR")+(sv?" – site : "+siteN(sv):" – tous les sites")],["Consommation d'un mois = consommation entre relevés VALIDÉS, répartie au prorata du temps sur chaque mois. Le mois en cours est partiel."],["La consommation écoulée depuis le dernier relevé valide n'est pas comptée (elle le sera au relevé suivant)."],["Les relevés rejetés et à vérifier ne sont pas pris en compte dans la consommation."],["Les compteurs inactifs sont inclus (leur historique reste comptabilisé)."]];
- dlB(xlsxBlob([{name:"Par site",rows:rs,filter:true,freeze:[1],widths:[24,12,12,12,10,...ml.map(()=>10),14,14,14]},{name:"Par compteur",rows:rc,filter:true,freeze:[7],widths:[22,12,12,12,16,18,24,18,7,12,17,...ml.map(()=>10),14,14,14,16,14,10,40]},{name:"Notes",rows:notes,widths:[120]}]),`compteurs_consommation_${stm()}.xlsx`)}
+ dlB(xlsxBlob([{name:"Par site",rows:rs,filter:true,freeze:[1],widths:[24,12,12,12,10,...ml.map(()=>10),14,14,14]},{name:"Par compteur",rows:rc,filter:true,freeze:[7],widths:[22,12,12,12,16,18,24,15,18,7,12,17,...ml.map(()=>10),14,14,14,16,14,10,40]},{name:"Notes",rows:notes,widths:[120]}]),`compteurs_consommation_${stm()}.xlsx`)}
 function cpTicket(rid){const r=RL.find(x=>x.id==rid),c=r&&CP.find(x=>x.id==r.compteur_id);if(!c)return;$("dCp").close();$("new").onclick();
  const fu=/anormale/.test(r.motif||"");$("ns").value=c.site_id;$("nt2").innerHTML=tOpts(c.site_id);if(c.zone_id)$("nt2").value=c.zone_id;$("nl").value=c.local||"";
  const ca=cats.find(x=>/travaux|maint/i.test(x.nom))||cats[0];if(ca){$("ncat").value=ca.id;$("ncorps").innerHTML=corpsOpts(ca.id);const cp=corps.find(x=>x.categorie_id==ca.id&&/plomb|eau/i.test(x.nom));if(cp)$("ncorps").value=cp.id}
@@ -1140,11 +1142,11 @@ function cpTicket(rid){const r=RL.find(x=>x.id==rid),c=r&&CP.find(x=>x.id==r.com
  $("nd").value=`Compteur d'eau « ${c.nom} »${c.ref_concessionnaire?" (réf. "+c.ref_concessionnaire+")":""}.\nRelevé du ${fdh(r.releve_at)} : ${fm3(r.index_m3)} m³ (saisi par ${r.auteur_nom||"—"}).\nMotif : ${r.motif||"—"}.\nÀ contrôler sur place.`;$("np").value=fu?"haute":"normale"}
 $("cpd").addEventListener("click",e=>{const b=e.target.closest("[data-tkr]");if(b)cpTicket(b.dataset.tkr);const x=e.target.closest("#cpxr1");if(x){const c=CP.find(y=>y.id==CPCUR);if(c)cpExpRel([c],`releves_${c.nom.replace(/[^\w-]+/g,"_")}_${stm()}.xlsx`,x)}});
 $("cp_late").addEventListener("click",e=>{const l=e.target.closest("[data-cpl]");if(l){e.preventDefault();cpDetail(l.dataset.cpl)}});
-$("cp_xs").onclick=cpExpSyn;$("cp_xr").onclick=e=>{const sv=$("cp_s").value;cpExpRel(CP.filter(c=>!sv||c.site_id==sv),`compteurs_releves_${stm()}.xlsx`,e.currentTarget)};
+$("cp_xs").onclick=cpExpSyn;$("cp_xr").onclick=e=>{const sv=$("cp_s").value;cpExpRel(CP.filter(cpF),`compteurs_releves_${stm()}.xlsx`,e.currentTarget)};
 function cpDetail(id){const c=CP.find(x=>x.id==id);if(!c)return;CPCUR=c.id;const s=cpStats(c),m=gmap(c),rl=RL.filter(r=>r.compteur_id==c.id).slice().reverse();
  const tl=rl.slice(0,60).map(r=>{const prev=RL.filter(p=>p.compteur_id==c.id&&p.statut==="valide"&&(p.releve_at<r.releve_at||(p.releve_at===r.releve_at&&p.id<r.id))).pop(),dl=prev&&r.index_m3>=prev.index_m3?fm3(r.index_m3-prev.index_m3):"—",ap=APP.find(a=>a.appareil_id===r.appareil_id);
   return`<tr class="${r.statut==="rejete"?"arc":""}"><td>${fdh(r.releve_at)}</td><td class="num">${fm3(r.index_m3)}</td><td class="num">${dl}</td><td>${esc(r.auteur_nom||(r.source==="manuel"?"saisie manuelle":"—"))}</td><td title="${esc(r.appareil_id||"")}">${r.appareil_id?`<a href="#" data-apl="${esc(r.appareil_id)}">${esc(ap&&(ap.libelle||"").trim()?ap.libelle.trim():r.appareil_id.slice(0,6))}</a>`:"—"}${ap&&ap.statut!=="inconnu"?` <span class="tag ${ap.statut==="fiable"?"s-resolue":"p-urgente"}">${ap.statut}</span>`:""}</td><td>${r.statut==="valide"?"":r.statut==="rejete"?`<span class="tag p-urgente" title="${esc(r.motif||"")}">rejeté</span>`:`<span class="tag" style="background:var(--bad);color:#fff;border-color:var(--bad);font-weight:700">À VÉRIFIER</span><div style="color:var(--bad);font-size:12px;font-weight:600;white-space:normal">${esc(r.motif||"")}</div>`}</td><td>${canCp()?(r.statut==="valide"?`<button class="sec" data-rr="${r.id}" data-to="rejete">Rejeter</button>`:`<button class="sec" data-rr="${r.id}" data-to="valide">${r.statut==="rejete"?"Rétablir":"Valider"}</button>${r.statut==="a_verifier"?`<button class="sec" data-rr="${r.id}" data-to="rejete">Rejeter</button><button class="sec" data-tkr="${r.id}" title="Créer un ticket prérempli">Créer un ticket</button>`:""}`):""}</td></tr>`}).join("");
- $("cpd").innerHTML=`<h2 style="margin-top:0;padding-right:38px">${esc(c.nom)}${c.actif?"":" (inactif)"}</h2><p class="mute">${esc(siteN(c.site_id))}${c.zone_id?" · "+esc(zoneN(c.zone_id)):""}${c.local?" · "+esc(c.local):""}${c.ref_concessionnaire?" · réf. "+esc(c.ref_concessionnaire):""}${m?` · <a href="${m}" target="_blank" rel="noopener noreferrer">Voir sur Google Maps</a>`:""}</p>
+ $("cpd").innerHTML=`<h2 style="margin-top:0;padding-right:38px">${esc(c.nom)}${c.actif?"":" (inactif)"}</h2><p class="mute">${esc(siteN(c.site_id))}${c.zone_id?" · "+esc(zoneN(c.zone_id)):""}${c.local?" · "+esc(c.local):""}${c.ref_concessionnaire?" · réf. "+esc(c.ref_concessionnaire):""} · ${c.concessionnaire?"compteur concessionnaire":"compteur divisionnaire"}${m?` · <a href="${m}" target="_blank" rel="noopener noreferrer">Voir sur Google Maps</a>`:""}</p>
  ${s.al.length?`<p class="msg">⚠ ${esc(s.al.join(" ; "))}</p>`:""}
  <div class="row dper" style="margin:8px 0">${[30,90,180,365].map(d=>`<button class="${CPD===d?"":"sec"}" data-cpd="${d}">${d} j</button>`).join("")}</div>${cpChart(s)}
  ${canCp()?`<div class="row" style="margin:12px 0;align-items:end"><div><label for="cpx">Saisie manuelle d'un index (m³)</label><input id="cpx" inputmode="decimal" placeholder="ex. 12345,6"></div><div><label for="cpt">Date et heure</label><input id="cpt" type="datetime-local"></div><button id="cpxb" style="flex:0 0 auto">Ajouter</button></div><div id="cpxm" class="msg"></div>`:""}
@@ -1166,7 +1168,7 @@ function cpDetail(id){const c=CP.find(x=>x.id==id);if(!c)return;CPCUR=c.id;const
 function cpEdit(id){const c=id?CP.find(x=>x.id==id):null;CPE=c?c.id:null;$("dCp").close();
  $("ce_t").textContent=c?"Modifier le compteur":"Nouveau compteur";$("ce_s").innerHTML=sOpts();$("ce_s").value=c?c.site_id:($("cp_s").value||(sites[0]||{}).id||"");
  const zf=()=>{$("ce_z").innerHTML=tOpts($("ce_s").value,"— Aucune —")};zf();$("ce_s").onchange=zf;if(c&&c.zone_id)$("ce_z").value=c.zone_id;
- const v=(k,d="")=>c&&c[k]!=null?c[k]:d;$("ce_n").value=v("nom");$("ce_r").value=v("ref_concessionnaire");$("ce_l").value=v("local");$("ce_la").value=v("latitude");$("ce_lo").value=v("longitude");
+ const v=(k,d="")=>c&&c[k]!=null?c[k]:d;$("ce_n").value=v("nom");$("ce_r").value=v("ref_concessionnaire");$("ce_cc").checked=!!(c&&c.concessionnaire);$("ce_l").value=v("local");$("ce_la").value=v("latitude");$("ce_lo").value=v("longitude");
  $("ce_se").value=v("seuil_jour_m3");$("ce_co").value=v("coef_alerte",2);$("ce_de").value=v("delai_releve_j");$("ce_no").value=v("notes");$("ce_a").checked=c?c.actif:true;$("ce_m").textContent="";
  $("ce_qr").classList.toggle("hide",!c);$("ce_del").classList.toggle("hide",!c||role()!=="admin");
  if(c){$("ce_qrs").innerHTML=QR.svg(cpUrl(c),150);$("ce_url").value=cpUrl(c);$("ce_mp").innerHTML=gmap(c)?`<a href="${gmap(c)}" target="_blank" rel="noopener noreferrer">Voir sur Google Maps</a>`:""}
@@ -1175,7 +1177,7 @@ const num=s=>{s=String(s).trim().replace(",",".");return s===""?null:(isFinite(+
 $("ce_f").onsubmit=async e=>{e.preventDefault();const la=num($("ce_la").value),lo=num($("ce_lo").value),se=num($("ce_se").value),co=num($("ce_co").value),de=num($("ce_de").value);
  if([la,lo,se,co,de].some(Number.isNaN)){$("ce_m").textContent="Un des champs numériques est invalide.";return}
  if((la==null)!==(lo==null)){$("ce_m").textContent="Renseignez la latitude ET la longitude (ou aucune des deux).";return}
- const row={site_id:$("ce_s").value,zone_id:$("ce_z").value||null,nom:$("ce_n").value.trim(),ref_concessionnaire:$("ce_r").value.trim()||null,local:$("ce_l").value.trim()||null,latitude:la,longitude:lo,seuil_jour_m3:se,coef_alerte:co||2,delai_releve_j:de,notes:$("ce_no").value.trim()||null,actif:$("ce_a").checked};
+ const row={site_id:$("ce_s").value,zone_id:$("ce_z").value||null,nom:$("ce_n").value.trim(),ref_concessionnaire:$("ce_r").value.trim()||null,concessionnaire:$("ce_cc").checked,local:$("ce_l").value.trim()||null,latitude:la,longitude:lo,seuil_jour_m3:se,coef_alerte:co||2,delai_releve_j:de,notes:$("ce_no").value.trim()||null,actif:$("ce_a").checked};
  const {error}=CPE?await sb.from("compteurs").update(row).eq("id",CPE):await sb.from("compteurs").insert(row);
  if(error){$("ce_m").textContent=/duplicate|unique/i.test(error.message)?"Un compteur de ce nom existe déjà sur ce site.":errMsg(error);return}
  $("dCe").close();await loadCp()};
@@ -1205,7 +1207,7 @@ $("cpa").onchange=async e=>{const t=e.target,id=t.dataset.as||t.dataset.al;if(!i
  if(error){alert(errMsg(error));return}const a=APP.find(x=>x.appareil_id===id);if(a){if(t.dataset.as)a.statut=t.value;else a.libelle=t.value.trim()||null}};
 // --- branchements
 $("tabc").onclick=()=>{tab="c";render();loadCp()};setInterval(()=>{if(CPOK()&&CPL)loadCp()},6e5);
-["cp_s","cp_a"].forEach(i=>$(i).onchange=renderCp);$("cp_q").oninput=renderCp;$("cp_r").onclick=loadCp;$("colc").onclick=e=>openCols("c",e.currentTarget);$("cpbody").addEventListener("click",hdClick("c"));$("cp_new").onclick=()=>cpEdit(null);$("cp_ap").onclick=cpApp;
+["cp_s","cp_t","cp_a"].forEach(i=>$(i).onchange=renderCp);$("cp_q").oninput=renderCp;$("cp_r").onclick=loadCp;$("colc").onclick=e=>openCols("c",e.currentTarget);$("cpbody").addEventListener("click",hdClick("c"));$("cp_new").onclick=()=>cpEdit(null);$("cp_ap").onclick=cpApp;
 $("cp_qr").onclick=()=>{const sv=$("cp_s").value;cpPrint(CP.filter(c=>c.actif&&(!sv||c.site_id==sv)))};
 $("cpbody").addEventListener("click",e=>{if(e.target.closest("button.hb,button.hf,.rs"))return;const tr=e.target.closest("tr[data-cp]");if(tr)cpDetail(tr.dataset.cp)});
 $("cpd").onclick=async e=>{const d=e.target.closest("[data-cpd]");if(d){CPD=+d.dataset.cpd;cpDetail(CPCUR);return}
