@@ -1,4 +1,4 @@
-/* STADES 3M – application – version 4.29.0 */
+/* STADES 3M – application – version 4.29.1 */
 const INVITE=/type=(invite|recovery)/.test(location.hash); // lien d'invitation reçu par e-mail
 const ENVS = window.STADES_ENVS, TITRE0 = document.title;
 function envDuLien(){ // lien d'invitation ou de réinitialisation : la base est déduite de l'émetteur du jeton
@@ -266,15 +266,15 @@ async function exportLocal(btn){const m=$("dmsg"),old=btn.textContent;btn.disabl
     else{const r=await sb.storage.from("photos").download(p.chemin);if(r.error||!r.data)throw new Error("absente");buf=new Uint8Array(await r.data.arrayBuffer());telech++}
     await zip.add("photos/"+p.chemin,buf)}catch(_){manq.push(p.chemin)}}
   m.textContent="Écriture des données…";
-  const hist=((prev&&prev.copies)||[]).concat([{date:new Date().toISOString(),version:"4.29.0",environnement:ENV,tickets:tables.tickets.length,interventions:tables.interventions.length,photos:tables.photos.length-manq.length,photos_ajoutees:telech,cumul:!!prev}]);
-  await zip.add("donnees.json",enc.encode(JSON.stringify({application:"STADES 3M",type:"export-consultable",version:"4.29.0",date:new Date().toISOString(),environnement:ENV,photos_manquantes:manq,copies:hist,tables})));
+  const hist=((prev&&prev.copies)||[]).concat([{date:new Date().toISOString(),version:"4.29.1",environnement:ENV,tickets:tables.tickets.length,interventions:tables.interventions.length,photos:tables.photos.length-manq.length,photos_ajoutees:telech,cumul:!!prev}]);
+  await zip.add("donnees.json",enc.encode(JSON.stringify({application:"STADES 3M",type:"export-consultable",version:"4.29.1",date:new Date().toISOString(),environnement:ENV,photos_manquantes:manq,copies:hist,tables})));
   try{const r=await fetch("consultation/consulter.html");if(r.ok)await zip.add("consulter.html",new Uint8Array(await r.arrayBuffer()))}catch(_){}
   await zip.add("LISEZ-MOI.txt",enc.encode(LISEZ_LOCAL));await zip.end();if(w){await w.close();w=null}if(parts)dlB(new Blob(parts,{type:"application/zip"}),name);
   m.style.color="var(--ok)";m.textContent=`Copie ${prev?"mise à jour":"créée"} : ${tables.tickets.length} ticket(s), ${tables.interventions.length} intervention(s), ${tables.photos.length-manq.length} photo(s)`+(prev?` (${telech} nouvelle(s), ${copiees} reprise(s) de la copie précédente)`:"")+"."+(manq.length?` ${manq.length} photo(s) introuvable(s) (listées dans le fichier).`:"")+" Conservez ce nouveau ZIP ; l'ancien peut être supprimé une fois vérifié."}
  catch(e){if(w)try{await w.abort()}catch(_){}m.style.color="";m.textContent="Copie impossible : "+errMsg(e)}
  btn.disabled=false;btn.textContent=old}
 $("exl").onclick=()=>exportLocal($("exl"));
-$("bkp").onclick=async()=>{const m=$("dmsg");m.style.color="";try{const o={application:"STADES 3M",type:"sauvegarde",version:"4.29.0",date:new Date().toISOString(),tables:{}};for(const t of TBX()){m.textContent="Export : "+t+"…";o.tables[t]=await tbl(t,OB[t]||"id")}
+$("bkp").onclick=async()=>{const m=$("dmsg");m.style.color="";try{const o={application:"STADES 3M",type:"sauvegarde",version:"4.29.1",date:new Date().toISOString(),tables:{}};for(const t of TBX()){m.textContent="Export : "+t+"…";o.tables[t]=await tbl(t,OB[t]||"id")}
  dl(o,`stades3m_sauvegarde_${today()}.json`);m.style.color="var(--ok)";m.textContent="Sauvegarde téléchargée : conservez le fichier en lieu sûr (il contient des données personnelles)."+(PH()?" Les fichiers des photos ne sont pas inclus (seule leur liste l'est) : ils sont dans le stockage Supabase et dans les archives.":"")}catch(e){m.textContent=errMsg(e)}};
 let CAND=null;
 $("acand").onclick=async()=>{$("dmsg").textContent="";const {data,error}=await sb.rpc("archive_candidats",{p_mois_tickets:+$("amt").value,p_mois_audit:+$("ama").value});if(error){$("dmsg").style.color="";$("dmsg").textContent=errMsg(error);return}
@@ -993,7 +993,7 @@ document.querySelectorAll("dialog").forEach(d=>{if(d.id==="dPw")return;d.addEven
 const catOpts=()=>cats.map(c=>`<option value="${c.id}">${esc(c.nom)}</option>`).join("");
 const corpsOpts=cid=>`<option value="">— Choisir un corps d'état —</option>`+corps.filter(x=>x.actif!==false&&x.categorie_id==cid).map(x=>`<option value="${x.id}">${esc(x.nom)}</option>`).join("");
 $("ncat").onchange=()=>$("ncorps").innerHTML=corpsOpts($("ncat").value);
-// ===== COMPTEURS D'EAU (4.29.0) =====
+// ===== COMPTEURS D'EAU (4.29.1) =====
 const CPOK=()=>["admin","supervision"].includes(role()),canCp=()=>role()==="admin";
 function cpF(c){const sv=$("cp_s").value,t=$("cp_t").value;return(!sv||c.site_id==sv)&&(!t||(t==="c")===!!c.concessionnaire)}
 const CCOLS={
@@ -1186,7 +1186,7 @@ $("ce_geo").onclick=()=>{if(!navigator.geolocation){$("ce_m").textContent="Géol
 const svgName=c=>(siteN(c.site_id)+" - "+c.nom).normalize("NFC").replace(/[\\/:*?"<>|\u0000-\u001f]/g,"_").replace(/\s+/g," ").trim().slice(0,120);
 const svgPur=t=>{const M=QR.matrix(t),n=M.length;let d="";M.forEach((r,y)=>{for(let x=0;x<n;){if(!r[x]){x++;continue}let e=x;while(e<n&&r[e])e++;d+=`M${x} ${y}h${e-x}v1h-${e-x}z`;x=e}});
  return `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n} ${n}" width="${n*10}" height="${n*10}"><path fill="#000000" d="${d}"/></svg>`};
-// DXF : contours fermés (POLYLINE, format R12 lisible par tous les logiciels) des modules noirs, 1 module = 1 unité, origine en bas à gauche ; les trous sont des contours distincts
+// DXF : contours fermés faits uniquement de segments LINE (aucune polyligne) des modules noirs, 1 module = 1 unité, origine en bas à gauche ; les trous sont des contours distincts
 const dxfQr=t=>{const M=QR.matrix(t),n=M.length,B=(x,y)=>x>=0&&y>=0&&x<n&&y<n&&M[n-1-y][x],E={};
  const add=(a,b,c,d)=>{(E[a+","+b]=E[a+","+b]||[]).push([c,d])};
  for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(B(x,y)){if(!B(x,y-1))add(x,y,x+1,y);if(!B(x+1,y))add(x+1,y,x+1,y+1);if(!B(x,y+1))add(x+1,y+1,x,y+1);if(!B(x-1,y))add(x,y+1,x,y)}
@@ -1195,7 +1195,7 @@ const dxfQr=t=>{const M=QR.matrix(t),n=M.length,B=(x,y)=>x>=0&&y>=0&&x<n&&y<n&&M
    const [nx,ny]=L.splice(i,1)[0];px=cx;py=cy;cx=nx;cy=ny;if(cx===sx&&cy===sy)break;P.push([cx,cy])}
   const Q=P.filter((p,i)=>{const a=P[(i+P.length-1)%P.length],b=P[(i+1)%P.length];return(p[0]-a[0])*(b[1]-p[1])-(p[1]-a[1])*(b[0]-p[0])!==0});loops.push(Q)}}
  let o="0\nSECTION\n2\nHEADER\n9\n$ACADVER\n1\nAC1009\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n";
- loops.forEach(Q=>{o+="0\nPOLYLINE\n8\n0\n66\n1\n70\n1\n"+Q.map(([x,y])=>`0\nVERTEX\n8\n0\n10\n${x}\n20\n${y}\n`).join("")+"0\nSEQEND\n8\n0\n"});
+ loops.forEach(Q=>Q.forEach(([x,y],i)=>{const [u,v]=Q[(i+1)%Q.length];o+=`0\nLINE\n8\n0\n10\n${x}\n20\n${y}\n30\n0\n11\n${u}\n21\n${v}\n31\n0\n`}));
  return o+"0\nENDSEC\n0\nEOF\n"};
 const dxfBlob=c=>new Blob([dxfQr(cpUrl(c))],{type:"application/dxf"});
 $("ce_dx").onclick=()=>{const c=CP.find(x=>x.id==CPE);if(c)dlB(dxfBlob(c),"QR "+svgName(c)+".dxf")};
