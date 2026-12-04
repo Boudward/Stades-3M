@@ -1,4 +1,4 @@
-/* STADES 3M – application – version 4.28.0 */
+/* STADES 3M – application – version 4.28.1 */
 const INVITE=/type=(invite|recovery)/.test(location.hash); // lien d'invitation reçu par e-mail
 const ENVS = window.STADES_ENVS, TITRE0 = document.title;
 function envDuLien(){ // lien d'invitation ou de réinitialisation : la base est déduite de l'émetteur du jeton
@@ -266,15 +266,15 @@ async function exportLocal(btn){const m=$("dmsg"),old=btn.textContent;btn.disabl
     else{const r=await sb.storage.from("photos").download(p.chemin);if(r.error||!r.data)throw new Error("absente");buf=new Uint8Array(await r.data.arrayBuffer());telech++}
     await zip.add("photos/"+p.chemin,buf)}catch(_){manq.push(p.chemin)}}
   m.textContent="Écriture des données…";
-  const hist=((prev&&prev.copies)||[]).concat([{date:new Date().toISOString(),version:"4.28.0",environnement:ENV,tickets:tables.tickets.length,interventions:tables.interventions.length,photos:tables.photos.length-manq.length,photos_ajoutees:telech,cumul:!!prev}]);
-  await zip.add("donnees.json",enc.encode(JSON.stringify({application:"STADES 3M",type:"export-consultable",version:"4.28.0",date:new Date().toISOString(),environnement:ENV,photos_manquantes:manq,copies:hist,tables})));
+  const hist=((prev&&prev.copies)||[]).concat([{date:new Date().toISOString(),version:"4.28.1",environnement:ENV,tickets:tables.tickets.length,interventions:tables.interventions.length,photos:tables.photos.length-manq.length,photos_ajoutees:telech,cumul:!!prev}]);
+  await zip.add("donnees.json",enc.encode(JSON.stringify({application:"STADES 3M",type:"export-consultable",version:"4.28.1",date:new Date().toISOString(),environnement:ENV,photos_manquantes:manq,copies:hist,tables})));
   try{const r=await fetch("consultation/consulter.html");if(r.ok)await zip.add("consulter.html",new Uint8Array(await r.arrayBuffer()))}catch(_){}
   await zip.add("LISEZ-MOI.txt",enc.encode(LISEZ_LOCAL));await zip.end();if(w){await w.close();w=null}if(parts)dlB(new Blob(parts,{type:"application/zip"}),name);
   m.style.color="var(--ok)";m.textContent=`Copie ${prev?"mise à jour":"créée"} : ${tables.tickets.length} ticket(s), ${tables.interventions.length} intervention(s), ${tables.photos.length-manq.length} photo(s)`+(prev?` (${telech} nouvelle(s), ${copiees} reprise(s) de la copie précédente)`:"")+"."+(manq.length?` ${manq.length} photo(s) introuvable(s) (listées dans le fichier).`:"")+" Conservez ce nouveau ZIP ; l'ancien peut être supprimé une fois vérifié."}
  catch(e){if(w)try{await w.abort()}catch(_){}m.style.color="";m.textContent="Copie impossible : "+errMsg(e)}
  btn.disabled=false;btn.textContent=old}
 $("exl").onclick=()=>exportLocal($("exl"));
-$("bkp").onclick=async()=>{const m=$("dmsg");m.style.color="";try{const o={application:"STADES 3M",type:"sauvegarde",version:"4.28.0",date:new Date().toISOString(),tables:{}};for(const t of TBX()){m.textContent="Export : "+t+"…";o.tables[t]=await tbl(t,OB[t]||"id")}
+$("bkp").onclick=async()=>{const m=$("dmsg");m.style.color="";try{const o={application:"STADES 3M",type:"sauvegarde",version:"4.28.1",date:new Date().toISOString(),tables:{}};for(const t of TBX()){m.textContent="Export : "+t+"…";o.tables[t]=await tbl(t,OB[t]||"id")}
  dl(o,`stades3m_sauvegarde_${today()}.json`);m.style.color="var(--ok)";m.textContent="Sauvegarde téléchargée : conservez le fichier en lieu sûr (il contient des données personnelles)."+(PH()?" Les fichiers des photos ne sont pas inclus (seule leur liste l'est) : ils sont dans le stockage Supabase et dans les archives.":"")}catch(e){m.textContent=errMsg(e)}};
 let CAND=null;
 $("acand").onclick=async()=>{$("dmsg").textContent="";const {data,error}=await sb.rpc("archive_candidats",{p_mois_tickets:+$("amt").value,p_mois_audit:+$("ama").value});if(error){$("dmsg").style.color="";$("dmsg").textContent=errMsg(error);return}
@@ -993,7 +993,7 @@ document.querySelectorAll("dialog").forEach(d=>{if(d.id==="dPw")return;d.addEven
 const catOpts=()=>cats.map(c=>`<option value="${c.id}">${esc(c.nom)}</option>`).join("");
 const corpsOpts=cid=>`<option value="">— Choisir un corps d'état —</option>`+corps.filter(x=>x.actif!==false&&x.categorie_id==cid).map(x=>`<option value="${x.id}">${esc(x.nom)}</option>`).join("");
 $("ncat").onchange=()=>$("ncorps").innerHTML=corpsOpts($("ncat").value);
-// ===== COMPTEURS D'EAU (4.28.0) =====
+// ===== COMPTEURS D'EAU (4.28.1) =====
 const CPOK=()=>["admin","supervision"].includes(role()),canCp=()=>role()==="admin";
 function cpF(c){const sv=$("cp_s").value,t=$("cp_t").value;return(!sv||c.site_id==sv)&&(!t||(t==="c")===!!c.concessionnaire)}
 const CCOLS={
@@ -1184,10 +1184,12 @@ $("ce_f").onsubmit=async e=>{e.preventDefault();const la=num($("ce_la").value),l
 $("ce_geo").onclick=()=>{if(!navigator.geolocation){$("ce_m").textContent="Géolocalisation indisponible sur cet appareil.";return}$("ce_m").textContent="Recherche de la position…";
  navigator.geolocation.getCurrentPosition(p=>{$("ce_la").value=p.coords.latitude.toFixed(6);$("ce_lo").value=p.coords.longitude.toFixed(6);$("ce_m").textContent=""},()=>{$("ce_m").textContent="Position refusée ou introuvable."},{enableHighAccuracy:true,timeout:15000})};
 const svgName=c=>(siteN(c.site_id)+" - "+c.nom).normalize("NFC").replace(/[\\/:*?"<>|\u0000-\u001f]/g,"_").replace(/\s+/g," ").trim().slice(0,120);
-const svgBlob=c=>new Blob([QR.svg(cpUrl(c),512)],{type:"image/svg+xml"});
+const svgPur=t=>{const M=QR.matrix(t),n=M.length;let d="";M.forEach((r,y)=>{for(let x=0;x<n;){if(!r[x]){x++;continue}let e=x;while(e<n&&r[e])e++;d+=`M${x} ${y}h${e-x}v1h-${e-x}z`;x=e}});
+ return `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n} ${n}" width="${n*10}" height="${n*10}"><path fill="#000000" d="${d}"/></svg>`};
+const svgBlob=c=>new Blob([svgPur(cpUrl(c))],{type:"image/svg+xml"});
 $("ce_sv").onclick=()=>{const c=CP.find(x=>x.id==CPE);if(c)dlB(svgBlob(c),"QR "+svgName(c)+".svg")};
 $("cp_sv").onclick=()=>{const L=CP.filter(c=>c.actif&&cpF(c));if(!L.length){alert("Aucun compteur actif à exporter.");return}
- const enc=new TextEncoder(),used={},es=L.map(c=>{let n="QR "+svgName(c),k=n,i=2;while(used[k.toLowerCase()])k=n+" ("+i++ +")";used[k.toLowerCase()]=1;return{name:k+".svg",buf:enc.encode(QR.svg(cpUrl(c),512))}});
+ const enc=new TextEncoder(),used={},es=L.map(c=>{let n="QR "+svgName(c),k=n,i=2;while(used[k.toLowerCase()])k=n+" ("+i++ +")";used[k.toLowerCase()]=1;return{name:k+".svg",buf:enc.encode(svgPur(cpUrl(c)))}});
  dlB(es.length===1?svgBlob(L[0]):zipBlob(es),es.length===1?es[0].name:`QR_compteurs_${stm()}.zip`)};
 $("ce_cp").onclick=async()=>{try{await navigator.clipboard.writeText($("ce_url").value);$("ce_m").style.color="var(--ok)";$("ce_m").textContent="Lien copié."}catch(e){$("ce_url").select()}};
 $("ce_re").onclick=async()=>{if(!CPE||!confirm("Régénérer le QR code ? Les QR déjà imprimés et collés ne fonctionneront plus."))return;
