@@ -1,4 +1,4 @@
-/* STADES 3M – feuille de style – version 4.29.2 */
+/* STADES 3M – feuille de style – version 4.30.0 */
 :root{--bg:#eef1f7;--ink:#1c2b33;--mute:#5d6e77;--line:#d3d9e6;--accent:#102d69;--warn:#c8641b;--bad:#b3261e;--ok:#2f7d4f;font-family:"Segoe UI",system-ui,sans-serif}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-size:15px}
 header{background:var(--accent);color:#fff;padding:10px 20px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
@@ -119,12 +119,20 @@ table.cpt{width:100%;border-collapse:collapse;font-size:14px}.cpt th,.cpt td{pad
 /* 4.15.0 : les boutons d'action ne sont jamais tronqués par « … » */
 .rt td.ac{overflow:visible;text-overflow:clip}
 
-/* 4.29.2 – alerte ticket sensible */
+/* 4.30.0 – alerte ticket sensible */
 #sensb{background:#b3261e;color:#fff;padding:8px 16px;font-weight:600}#sensb .sb1{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:3px 0}#sensb button{background:#fff;color:#b3261e;border:0;padding:4px 10px;border-radius:6px;font-weight:700;cursor:pointer}
 
-/* 4.29.2 – case « ticket sensible » mise en évidence */
+/* 4.30.0 – case « ticket sensible » mise en évidence */
 label.ck.sens{display:flex;align-items:flex-start;gap:8px;margin:0 0 10px;padding:6px 10px;border:1px solid #e6cfcc;border-radius:8px;background:#fcf6f5;color:#7a2a24;font-weight:600;font-size:13.5px;cursor:pointer}label.ck.sens input{width:18px;height:18px;margin-top:1px;accent-color:#b3261e;flex:none}label.ck.sens small{display:block;margin-top:1px;font-weight:400;font-size:12px;color:#6b6b6b}
-/* 4.29.2 – graphiques de consommation par site et global */
+/* 4.30.0 – graphiques de consommation par site et global */
 .cpgr{margin:2px 0}
 #cp_gr .dper button{flex:0 0 auto}
 .rt td[data-k=ph]{text-align:center}
+
+.sqb{width:40px;min-width:40px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.cpmenu{position:fixed;z-index:10000;background:var(--card,#fff);border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 20px rgba(0,0,0,.18);padding:4px;display:flex;flex-direction:column;min-width:130px}
+.cpmenu button{background:none;color:inherit;border:0;text-align:left;padding:9px 12px;border-radius:6px;font:inherit;cursor:pointer}.cpmenu button:hover,.cpmenu button:focus-visible{background:rgba(16,45,105,.1)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:6px 0 10px}.kpi{border:1px solid var(--line);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column}.kpi b{font-size:22px}.kpi span{font-size:12px;opacity:.75}.kpi.bad{border-color:var(--bad);color:var(--bad)}.kpi.warn{border-color:#c77d0a;color:#8a5700}
+#an_b h3{font-size:14px;margin:14px 0 4px}.cplg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;margin:4px 0}.cplg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}
+.tb{display:flex;align-items:center;gap:8px;font-size:13px;margin:3px 0}.tn{flex:0 0 36%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tbar{flex:1;background:rgba(0,0,0,.06);border-radius:4px;height:12px}.tbar i{display:block;height:100%;background:#102d69;border-radius:4px}.tv{flex:0 0 90px;text-align:right}
+.sqb{flex:0 0 40px!important}.sqb .ico{display:block!important}

@@ -1,4 +1,4 @@
-/* STADES 3M – application – version 4.29.2 */
+/* STADES 3M – application – version 4.30.0 */
 const INVITE=/type=(invite|recovery)/.test(location.hash); // lien d'invitation reçu par e-mail
 const ENVS = window.STADES_ENVS, TITRE0 = document.title;
 function envDuLien(){ // lien d'invitation ou de réinitialisation : la base est déduite de l'émetteur du jeton
@@ -266,15 +266,15 @@ async function exportLocal(btn){const m=$("dmsg"),old=btn.textContent;btn.disabl
     else{const r=await sb.storage.from("photos").download(p.chemin);if(r.error||!r.data)throw new Error("absente");buf=new Uint8Array(await r.data.arrayBuffer());telech++}
     await zip.add("photos/"+p.chemin,buf)}catch(_){manq.push(p.chemin)}}
   m.textContent="Écriture des données…";
-  const hist=((prev&&prev.copies)||[]).concat([{date:new Date().toISOString(),version:"4.29.2",environnement:ENV,tickets:tables.tickets.length,interventions:tables.interventions.length,photos:tables.photos.length-manq.length,photos_ajoutees:telech,cumul:!!prev}]);
-  await zip.add("donnees.json",enc.encode(JSON.stringify({application:"STADES 3M",type:"export-consultable",version:"4.29.2",date:new Date().toISOString(),environnement:ENV,photos_manquantes:manq,copies:hist,tables})));
+  const hist=((prev&&prev.copies)||[]).concat([{date:new Date().toISOString(),version:"4.30.0",environnement:ENV,tickets:tables.tickets.length,interventions:tables.interventions.length,photos:tables.photos.length-manq.length,photos_ajoutees:telech,cumul:!!prev}]);
+  await zip.add("donnees.json",enc.encode(JSON.stringify({application:"STADES 3M",type:"export-consultable",version:"4.30.0",date:new Date().toISOString(),environnement:ENV,photos_manquantes:manq,copies:hist,tables})));
   try{const r=await fetch("consultation/consulter.html");if(r.ok)await zip.add("consulter.html",new Uint8Array(await r.arrayBuffer()))}catch(_){}
   await zip.add("LISEZ-MOI.txt",enc.encode(LISEZ_LOCAL));await zip.end();if(w){await w.close();w=null}if(parts)dlB(new Blob(parts,{type:"application/zip"}),name);
   m.style.color="var(--ok)";m.textContent=`Copie ${prev?"mise à jour":"créée"} : ${tables.tickets.length} ticket(s), ${tables.interventions.length} intervention(s), ${tables.photos.length-manq.length} photo(s)`+(prev?` (${telech} nouvelle(s), ${copiees} reprise(s) de la copie précédente)`:"")+"."+(manq.length?` ${manq.length} photo(s) introuvable(s) (listées dans le fichier).`:"")+" Conservez ce nouveau ZIP ; l'ancien peut être supprimé une fois vérifié."}
  catch(e){if(w)try{await w.abort()}catch(_){}m.style.color="";m.textContent="Copie impossible : "+errMsg(e)}
  btn.disabled=false;btn.textContent=old}
 $("exl").onclick=()=>exportLocal($("exl"));
-$("bkp").onclick=async()=>{const m=$("dmsg");m.style.color="";try{const o={application:"STADES 3M",type:"sauvegarde",version:"4.29.2",date:new Date().toISOString(),tables:{}};for(const t of TBX()){m.textContent="Export : "+t+"…";o.tables[t]=await tbl(t,OB[t]||"id")}
+$("bkp").onclick=async()=>{const m=$("dmsg");m.style.color="";try{const o={application:"STADES 3M",type:"sauvegarde",version:"4.30.0",date:new Date().toISOString(),tables:{}};for(const t of TBX()){m.textContent="Export : "+t+"…";o.tables[t]=await tbl(t,OB[t]||"id")}
  dl(o,`stades3m_sauvegarde_${today()}.json`);m.style.color="var(--ok)";m.textContent="Sauvegarde téléchargée : conservez le fichier en lieu sûr (il contient des données personnelles)."+(PH()?" Les fichiers des photos ne sont pas inclus (seule leur liste l'est) : ils sont dans le stockage Supabase et dans les archives.":"")}catch(e){m.textContent=errMsg(e)}};
 let CAND=null;
 $("acand").onclick=async()=>{$("dmsg").textContent="";const {data,error}=await sb.rpc("archive_candidats",{p_mois_tickets:+$("amt").value,p_mois_audit:+$("ama").value});if(error){$("dmsg").style.color="";$("dmsg").textContent=errMsg(error);return}
@@ -993,7 +993,7 @@ document.querySelectorAll("dialog").forEach(d=>{if(d.id==="dPw")return;d.addEven
 const catOpts=()=>cats.map(c=>`<option value="${c.id}">${esc(c.nom)}</option>`).join("");
 const corpsOpts=cid=>`<option value="">— Choisir un corps d'état —</option>`+corps.filter(x=>x.actif!==false&&x.categorie_id==cid).map(x=>`<option value="${x.id}">${esc(x.nom)}</option>`).join("");
 $("ncat").onchange=()=>$("ncorps").innerHTML=corpsOpts($("ncat").value);
-// ===== COMPTEURS D'EAU (4.29.2) =====
+// ===== COMPTEURS D'EAU (4.30.0) =====
 const CPOK=()=>["admin","supervision"].includes(role()),canCp=()=>role()==="admin";
 function cpF(c){const sv=$("cp_s").value,t=$("cp_t").value;return(!sv||c.site_id==sv)&&(!t||(t==="c")===!!c.concessionnaire)}
 const CCOLS={
@@ -1038,7 +1038,7 @@ function renderCp(){const ok=CPOK(),inAdm=!$("ad").classList.contains("hide");
  if(ok&&!CPL){loadCp();return}
  if(ok&&!CPERR){const sts=CP.map(cpStats),nd=sts.filter(s=>s.def).length,nl=sts.filter(s=>!s.def&&s.c.actif&&s.al.some(t=>/^aucun relevé/.test(t))).length;$("tabc").classList.toggle("alrt",nd>0);$("tabc").classList.toggle("alrt2",!nd&&nl>0);$("cpbdg").textContent=nd||nl||"";$("tabc").title=nd?`Compteurs d'eau : ${nd} compteur(s) en défaut`:nl?`Compteurs d'eau : ${nl} relevé(s) à effectuer`:"Compteurs d'eau"}
  if(!ok||tab!=="c"||inAdm)return;
- ["cp_new","cp_qr"].forEach(i=>$(i).classList.toggle("hide",!canCp()));
+ ["cp_new","cp_qm"].forEach(i=>$(i).classList.toggle("hide",!canCp()));
  const sv=$("cp_s").value;$("cp_s").innerHTML=sOpts("Tous les sites");$("cp_s").value=sv;
  if(CPERR){$("cp_gr").innerHTML="";$("cpbody").innerHTML=`<p class="empty">${esc(CPERR)}</p>`;return}
  const q=$("cp_q").value.trim().toLowerCase(),onlyA=$("cp_a").checked;
@@ -1062,7 +1062,7 @@ function cpChart(s){const W=720,H=170,t1=Date.now(),t0=t1-CPD*864e5,iv=s.iv.filt
  return o+`<text x="36" y="14" text-anchor="end" font-size="10">${fm3(mx)}</text><text x="36" y="${H-22}" text-anchor="end" font-size="10">0</text><text x="40" y="${H-6}" font-size="10">${fdate(t0)}</text><text x="${W-10}" y="${H-6}" text-anchor="end" font-size="10">${fdate(t1)}</text></svg><div class="mute" style="font-size:12px">m³ par jour, par intervalle entre deux relevés.</div>`}
 // --- graphiques de consommation : par site et global (consommation de chaque intervalle entre deux relevés valides, répartie au prorata du temps)
 let CPG=90;const CPPAL=["#102d69","#2f7d4f","#c77d0a","#7b3fa0","#0e8a9c","#b3261e","#6b7a2a","#c2447a","#4a5568","#8a5a2b"];
-function cpSeries(sts,days){const t1=Date.now(),t0=t1-days*864e5,g=days<=45?"d":days<=200?"w":"m",
+function cpSeries(sts,days,kf=s=>s.c.site_id){const t1=Date.now(),t0=t1-days*864e5,g=days<=45?"d":days<=200?"w":"m",
  key=t=>{const d=new Date(t);if(g==="m")return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");if(g==="w")d.setDate(d.getDate()-((d.getDay()+6)%7));return d.toLocaleDateString("sv-SE")},
  lab=k=>g==="m"?new Date(k+"-01T12:00").toLocaleDateString("fr-FR",{month:"short",year:"2-digit"}):(g==="w"?"sem. du ":"")+new Date(k+"T12:00").toLocaleDateString("fr-FR",{day:"2-digit",month:"2-digit"}),
  keys=[],seen={},by={};
@@ -1070,13 +1070,13 @@ function cpSeries(sts,days){const t1=Date.now(),t0=t1-days*864e5,g=days<=45?"d":
  {const k=key(t1);if(!seen[k]){seen[k]=1;keys.push(k)}}
  sts.forEach(s=>s.iv.forEach(v=>{const a=Math.max(v.t0,t0),b=Math.min(v.t1,t1),L=v.t1-v.t0;if(b<=a||L<=0)return;
   let ds=new Date(a);ds.setHours(0,0,0,0);
-  while(+ds<b){const de=new Date(ds);de.setDate(de.getDate()+1);const o=Math.min(b,+de)-Math.max(a,+ds);if(o>0){const k=key(+ds),m=by[k]||(by[k]={});m[s.c.site_id]=(m[s.c.site_id]||0)+v.d*o/L}ds=de}}));
+  while(+ds<b){const de=new Date(ds);de.setDate(de.getDate()+1);const o=Math.min(b,+de)-Math.max(a,+ds);if(o>0){const k=key(+ds),m=by[k]||(by[k]={}),q=kf(s);m[q]=(m[q]||0)+v.d*o/L}ds=de}}));
  return{keys,lab,by,g,unit:g==="d"?"par jour":g==="w"?"par semaine":"par mois"}}
-function cpBars(S,sites,col){const W=720,H=190,n=S.keys.length,at=(k,s)=>(S.by[k]||{})[s]||0,tot=S.keys.map(k=>sites.reduce((a,s)=>a+at(k,s),0));
+function cpBars(S,sites,col,nm=siteN){const W=720,H=190,n=S.keys.length,at=(k,s)=>(S.by[k]||{})[s]||0,tot=S.keys.map(k=>sites.reduce((a,s)=>a+at(k,s),0));
  if(!tot.some(x=>x>0))return'<p class="empty">Aucune consommation calculable sur la période (il faut au moins deux relevés validés).</p>';
  const mx=Math.max(...tot)*1.12,bw=(W-50)/n,X=i=>40+i*bw,Y=v=>H-22-v/mx*(H-34);
  let o=`<svg viewBox="0 0 ${W} ${H}" class="cpch g" role="img" aria-label="Consommation d'eau ${S.unit}"><line x1="40" y1="${H-22}" x2="${W-10}" y2="${H-22}" stroke="#999"/>`;
- S.keys.forEach((k,i)=>{let acc=0;sites.forEach(sid=>{const v=at(k,sid);if(v<=0)return;o+=`<rect x="${X(i)+1}" y="${Y(acc+v)}" width="${Math.max(1,bw-2)}" height="${Y(acc)-Y(acc+v)}" fill="${col[sid]}" opacity=".85"><title>${esc(siteN(sid))} – ${esc(S.lab(k))} : ${fm3(v)} m³</title></rect>`;acc+=v})});
+ S.keys.forEach((k,i)=>{let acc=0;sites.forEach(sid=>{const v=at(k,sid);if(v<=0)return;o+=`<rect x="${X(i)+1}" y="${Y(acc+v)}" width="${Math.max(1,bw-2)}" height="${Y(acc)-Y(acc+v)}" fill="${col[sid]}" opacity=".85"><title>${esc(nm(sid))} – ${esc(S.lab(k))} : ${fm3(v)} m³</title></rect>`;acc+=v})});
  const lx=(i,a)=>`<text x="${a==="end"?X(i)+bw:a==="middle"?X(i)+bw/2:X(i)}" y="${H-6}" text-anchor="${a}" font-size="10">${esc(S.lab(S.keys[i]))}</text>`;
  return o+`<text x="36" y="14" text-anchor="end" font-size="10">${fm3(mx)}</text><text x="36" y="${H-22}" text-anchor="end" font-size="10">0</text>${lx(0,"start")}${n>6?lx(Math.floor(n/2),"middle"):""}${n>1?lx(n-1,"end"):""}</svg>`}
 function cpGraphs(){const el=$("cp_gr");if(!el)return;const sv=$("cp_s").value,ST=CP.filter(cpF).map(cpStats);
@@ -1095,54 +1095,119 @@ const csvC=v=>{v=v==null?"":String(v);return /[";\n\r]/.test(v)?'"'+v.replace(/"
  cpLoc=c=>[siteN(c.site_id),c.zone_id?zoneN(c.zone_id):"",c.local||""],stm=()=>new Date().toLocaleDateString("sv-SE");
 async function cpAllRl(ids){let r=[];for(let i=0;;i+=1000){const {data,error}=await sb.from("releves_compteur").select("*").in("compteur_id",ids).order("releve_at").order("id").range(i,i+999);if(error)throw error;r=r.concat(data);if(data.length<1000)return r}}
 // --- exports Excel (.xlsx) : vrais nombres et vraies dates, filtres et volets figés, utilisables directement (tableaux croisés, factures, reporting)
-function xlsxBlob(sheets){const enc=new TextEncoder(),X=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,""),
- col=n=>{let r="";for(n++;n>0;n=Math.floor((n-1)/26))r=String.fromCharCode(65+(n-1)%26)+r;return r},
+const xcol=n=>{let r="";for(n++;n>0;n=Math.floor((n-1)/26))r=String.fromCharCode(65+(n-1)%26)+r;return r};
+const xref=(sh,c0,r0,c1,r1)=>`'${sh.replace(/'/g,"''")}'!$${xcol(c0)}$${r0}${c1==null?"":`:$${xcol(c1)}$${r1}`}`;
+const XE=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,"");
+const XPAL=["102D69","C77D0A","2F7D4F","7B3FA0","0E8A9C","B3261E","6B7A2A","C2447A","4A5568","8A5A2B"];
+function xChart(ch){const h=ch.kind==="barh",ln=ch.kind==="line",stk=ch.kind==="stack",
+ ser=ch.series.map((s,i)=>{const col=s.color||XPAL[i%XPAL.length],sp=ln?`<c:spPr><a:ln w="28575" cap="rnd"><a:solidFill><a:srgbClr val="${col}"/></a:solidFill><a:round/></a:ln></c:spPr><c:marker><c:symbol val="circle"/><c:size val="5"/><c:spPr><a:solidFill><a:srgbClr val="${col}"/></a:solidFill></c:spPr></c:marker>`:`<c:spPr><a:solidFill><a:srgbClr val="${col}"/></a:solidFill></c:spPr><c:invertIfNegative val="0"/>`;
+  return `<c:ser><c:idx val="${i}"/><c:order val="${i}"/><c:tx><c:strRef><c:f>${XE(s.name)}</c:f></c:strRef></c:tx>${sp}<c:cat><c:strRef><c:f>${XE(ch.cats)}</c:f></c:strRef></c:cat><c:val><c:numRef><c:f>${XE(s.val)}</c:f></c:numRef></c:val>${ln?'<c:smooth val="0"/>':""}</c:ser>`}).join(""),
+ plot=ln?`<c:lineChart><c:grouping val="standard"/><c:varyColors val="0"/>${ser}<c:marker val="1"/><c:axId val="1001"/><c:axId val="1002"/></c:lineChart>`:`<c:barChart><c:barDir val="${h?"bar":"col"}"/><c:grouping val="${stk?"stacked":"clustered"}"/><c:varyColors val="0"/>${ser}<c:gapWidth val="${stk?50:80}"/>${stk?'<c:overlap val="100"/>':""}<c:axId val="1001"/><c:axId val="1002"/></c:barChart>`,
+ tx=(t,sz,b,rot)=>`<c:tx><c:rich><a:bodyPr${rot?' rot="-5400000" vert="horz"':""}/><a:p><a:pPr><a:defRPr sz="${sz}" b="${b}"/></a:pPr><a:r><a:rPr lang="fr-FR" sz="${sz}" b="${b}"/><a:t>${XE(t)}</a:t></a:r></a:p></c:rich></c:tx>`;
+ return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><c:roundedCorners val="0"/><c:chart><c:title>${tx(ch.title,1200,1)}<c:overlay val="0"/></c:title><c:autoTitleDeleted val="0"/><c:plotArea><c:layout/>${plot}<c:catAx><c:axId val="1001"/><c:scaling><c:orientation val="${h?"maxMin":"minMax"}"/></c:scaling><c:delete val="0"/><c:axPos val="${h?"l":"b"}"/><c:numFmt formatCode="General" sourceLinked="0"/><c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/><c:crossAx val="1002"/><c:crosses val="autoZero"/><c:auto val="1"/><c:lblAlgn val="ctr"/><c:lblOffset val="100"/><c:noMultiLvlLbl val="0"/></c:catAx><c:valAx><c:axId val="1002"/><c:scaling><c:orientation val="minMax"/></c:scaling><c:delete val="0"/><c:axPos val="${h?"b":"l"}"/><c:majorGridlines><c:spPr><a:ln w="6350"><a:solidFill><a:srgbClr val="D9D9D9"/></a:solidFill></a:ln></c:spPr></c:majorGridlines>${ch.yTitle&&!h?`<c:title>${tx(ch.yTitle,1000,0,1)}<c:overlay val="0"/></c:title>`:""}<c:numFmt formatCode="#,##0.0" sourceLinked="0"/><c:majorTickMark val="none"/><c:minorTickMark val="none"/><c:tickLblPos val="nextTo"/><c:crossAx val="1001"/><c:crosses val="${h?"max":"autoZero"}"/><c:crossBetween val="between"/></c:valAx></c:plotArea>${ch.series.length>1?'<c:legend><c:legendPos val="b"/><c:overlay val="0"/></c:legend>':""}<c:plotVisOnly val="1"/><c:dispBlanksAs val="gap"/></c:chart></c:chartSpace>`}
+function xDrawing(charts,n0){const a=(c,r)=>`<xdr:col>${c}</xdr:col><xdr:colOff>0</xdr:colOff><xdr:row>${r}</xdr:row><xdr:rowOff>0</xdr:rowOff>`;
+ return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><xdr:wsDr xmlns:xdr="http://schemas.openxmlformats.org/drawingml/2006/spreadsheetDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">${charts.map((c,k)=>`<xdr:twoCellAnchor><xdr:from>${a(c.a[0],c.a[1])}</xdr:from><xdr:to>${a(c.a[2],c.a[3])}</xdr:to><xdr:graphicFrame macro=""><xdr:nvGraphicFramePr><xdr:cNvPr id="${n0+k+2}" name="Graphique ${n0+k+1}"/><xdr:cNvGraphicFramePr/></xdr:nvGraphicFramePr><xdr:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/></xdr:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/chart"><c:chart xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" r:id="rId${k+1}"/></a:graphicData></a:graphic></xdr:graphicFrame><xdr:clientData/></xdr:twoCellAnchor>`).join("")}</xdr:wsDr>`}
+function xlsxBlob(sheets){const enc=new TextEncoder(),X=XE,col=xcol,
  ST={h:1,dt:2,d:3,n3:4,n1:5,b:6,bn:7},
  cell=(v,r,c)=>{let st=0;if(v&&typeof v==="object"&&!(v instanceof Date)){st=ST[v.s]||0;v=v.v}const ref=col(c)+r;
   if(v==null||v===""||(typeof v==="number"&&!isFinite(v)))return st?`<c r="${ref}" s="${st}"/>`:"";
   if(v instanceof Date){const n=(v.getTime()-v.getTimezoneOffset()*6e4)/864e5+25569;return `<c r="${ref}" s="${st||ST.dt}"><v>${n}</v></c>`}
   if(typeof v==="number")return `<c r="${ref}"${st?` s="${st}"`:""}><v>${v}</v></c>`;
   return `<c r="${ref}"${st?` s="${st}"`:""} t="inlineStr"><is><t xml:space="preserve">${X(v)}</t></is></c>`},
- sh=sheets.map(S=>{const nc=Math.max(...S.rows.map(r=>r.length)),hr=S.head||1;
-  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0">${S.freeze?`<pane ${S.freeze[0]?`xSplit="${S.freeze[0]}" `:""}ySplit="${hr}" topLeftCell="${col(S.freeze[0]||0)}${hr+1}" activePane="${S.freeze[0]?"bottomRight":"bottomLeft"}" state="frozen"/>`:""}</sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>${(S.widths||[]).map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join("")}</cols><sheetData>${S.rows.map((r,i)=>`<row r="${i+1}">${r.map((v,j)=>cell(v,i+1,j)).join("")}</row>`).join("")}</sheetData>${S.filter&&S.rows.length>hr?`<autoFilter ref="A${hr}:${col(nc-1)}${S.rows.length}"/>`:""}</worksheet>`}),
+ R="http://schemas.openxmlformats.org/officeDocument/2006/relationships",
+ sh=sheets.map(S=>{const nc=Math.max(1,...S.rows.map(r=>r.length)),hr=S.head||1,dr=S.charts&&S.charts.length;
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="${R}"><sheetViews><sheetView workbookViewId="0"${S.noGrid?' showGridLines="0"':""}>${S.freeze?`<pane ${S.freeze[0]?`xSplit="${S.freeze[0]}" `:""}ySplit="${hr}" topLeftCell="${col(S.freeze[0]||0)}${hr+1}" activePane="${S.freeze[0]?"bottomRight":"bottomLeft"}" state="frozen"/>`:""}</sheetView></sheetViews><sheetFormatPr defaultRowHeight="15"/><cols>${(S.widths||[]).map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join("")}</cols><sheetData>${S.rows.map((r,i)=>`<row r="${i+1}">${r.map((v,j)=>cell(v,i+1,j)).join("")}</row>`).join("")}</sheetData>${S.filter&&S.rows.length>hr?`<autoFilter ref="A${hr}:${col(nc-1)}${S.rows.length}"/>`:""}${dr?'<drawing r:id="rId1"/>':""}</worksheet>`}),
  fonts=`<fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts>`,
- styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="4"><numFmt numFmtId="164" formatCode="dd/mm/yyyy\ hh:mm"/><numFmt numFmtId="165" formatCode="dd/mm/yyyy"/><numFmt numFmtId="166" formatCode="#,##0.000"/><numFmt numFmtId="167" formatCode="#,##0.0"/></numFmts>${fonts}<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF102D69"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="8"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="166" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="167" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="167" fontId="2" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`,
+ styles=`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="4"><numFmt numFmtId="164" formatCode="dd/mm/yyyy\\ hh:mm"/><numFmt numFmtId="165" formatCode="dd/mm/yyyy"/><numFmt numFmtId="166" formatCode="#,##0.000"/><numFmt numFmtId="167" formatCode="#,##0.0"/></numFmts>${fonts}<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF102D69"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="8"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="166" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="167" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="167" fontId="2" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`,
  N=sheets.map((S,i)=>`<sheet name="${X(S.name.slice(0,31))}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join(""),
- es=[["[Content_Types].xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")}</Types>`],
- ["_rels/.rels",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
- ["xl/workbook.xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>${N}</sheets></workbook>`],
- ["xl/_rels/workbook.xml.rels",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join("")}<Relationship Id="rId${sheets.length+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`],
- ["xl/styles.xml",styles],...sh.map((x,i)=>[`xl/worksheets/sheet${i+1}.xml`,x])].map(([name,t])=>({name,buf:enc.encode(t)}));
- const b=zipBlob(es);return new Blob([b],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})}
-const cpSiteInfo=id=>{const s=sites.find(x=>x.id==id)||{};return[SCAT[s.categorie_site]||"",s.fonction_comptable??"",s.sous_fonction??""]};
-async function cpExpRel(list,name,btn){if(!list.length)return;const t=btn&&btn.textContent;try{if(btn){btn.disabled=true;btn.textContent="Export…"}const rl=await cpAllRl(list.map(c=>c.id)),SL={valide:"Validé",a_verifier:"À vérifier",rejete:"Rejeté"},
-  rows=[["Site","Catégorie","Fonction comptable","Sous-fonction","Zone","Local","Compteur","Type de compteur","Référence","Date du relevé","Index (m³)","Consommation depuis le relevé valide précédent (m³)","Jours écoulés","Consommation moyenne (m³/jour)","Statut","Motif","Source","Saisi par","Appareil"].map(v=>({v,s:"h"}))];
-  list.slice().sort((a,b)=>siteN(a.site_id).localeCompare(siteN(b.site_id),"fr")||a.nom.localeCompare(b.nom,"fr",{numeric:true})).forEach(c=>{let prev=null;const [cs,cz,cl]=cpLoc(c),si=cpSiteInfo(c.site_id);rl.filter(r=>r.compteur_id==c.id).forEach(r=>{let d=null,j=null,cj=null;if(prev&&r.statut!=="rejete"){j=(new Date(r.releve_at)-new Date(prev.releve_at))/864e5;d=+r.index_m3-+prev.index_m3;if(d>=0&&j>0)cj=d/Math.max(j,.5);else d=null}
-   rows.push([cs,...si,cz,cl,c.nom,c.concessionnaire?"Concessionnaire":"Divisionnaire",c.ref_concessionnaire||"",new Date(r.releve_at),{v:+r.index_m3,s:"n3"},d==null?null:{v:d,s:"n3"},j==null?null:{v:j,s:"n1"},cj==null?null:{v:cj,s:"n3"},SL[r.statut]||r.statut,r.motif||"",r.source==="qr"?"QR code":"Saisie manuelle",r.auteur_nom||"",r.appareil_id||""]);if(r.statut==="valide")prev=r})});
-  dlB(xlsxBlob([{name:"Relevés",rows,filter:true,freeze:[0],widths:[22,12,12,12,16,18,24,15,18,17,12,22,10,14,12,28,16,18,14]}]),name)}catch(e){alert("Export impossible : "+errMsg(e))}finally{if(btn){btn.disabled=false;btn.textContent=t}}}
-function cpExpSyn(){const sv=$("cp_s").value,list=CP.filter(cpF).sort((a,b)=>siteN(a.site_id).localeCompare(siteN(b.site_id),"fr")||a.nom.localeCompare(b.nom,"fr",{numeric:true})),now=new Date(),Y=now.getFullYear(),
-  cons=(s,a,b)=>s.iv.reduce((t,v)=>{const o=Math.min(v.t1,b)-Math.max(v.t0,a);return o>0?t+v.d*o/(v.t1-v.t0):t},0),
-  ms=[];for(let k=11;k>=0;k--)ms.push([+new Date(now.getFullYear(),now.getMonth()-k,1),+new Date(now.getFullYear(),now.getMonth()-k+1,1)]);
-  const ml=ms.map(([a])=>new Date(a).toLocaleDateString("fr-FR",{month:"short",year:"numeric"})),yr=[[+new Date(Y,0,1),+new Date(Y+1,0,1)],[+new Date(Y-1,0,1),+new Date(Y,0,1)]],
-  hd=a=>a.map(v=>({v,s:"h"})),nb=v=>({v,s:"n1"}),
-  data=list.map(c=>{const s=cpStats(c);return{c,s,m:ms.map(([a,b])=>cons(s,a,b)),y:yr.map(([a,b])=>cons(s,a,b))}}),sum=a=>a.reduce((x,y)=>x+y,0),
-  rc=[hd(["Site","Catégorie","Fonction comptable","Sous-fonction","Zone","Local","Compteur","Type de compteur","Référence","Actif","Dernier index (m³)","Date du dernier relevé",...ml,"Total 12 mois (m³)",`Année ${Y} (m³)`,`Année ${Y-1} (m³)`,"Consommation habituelle (m³/jour)","Seuil d'alerte (m³/jour)","Relevés à vérifier","Alertes"])],
-  rs=[hd(["Site","Catégorie","Fonction comptable","Sous-fonction","Compteurs actifs",...ml,"Total 12 mois (m³)",`Année ${Y} (m³)`,`Année ${Y-1} (m³)`])];
- data.forEach(({c,s,m,y})=>{const [cs,cz,cl]=cpLoc(c);rc.push([cs,...cpSiteInfo(c.site_id),cz,cl,c.nom,c.concessionnaire?"Concessionnaire":"Divisionnaire",c.ref_concessionnaire||"",c.actif?"Oui":"Non",s.lastR?{v:+s.lastR.index_m3,s:"n3"}:null,s.lastR?new Date(s.lastR.releve_at):null,...m.map(nb),{v:sum(m),s:"bn"},nb(y[0]),nb(y[1]),s.base==null?null:{v:s.base,s:"n3"},c.seuil_jour_m3==null?null:{v:+c.seuil_jour_m3,s:"n3"},RL.filter(r=>r.compteur_id==c.id&&r.statut==="a_verifier").length,s.al.join(" ; ")])});
+ ex=[],ov=[],ch=[];let nc=0,nd=0;
+ sheets.forEach((S,i)=>{if(!(S.charts&&S.charts.length))return;nd++;const rel=[];S.charts.forEach((c,k)=>{nc++;ex.push([`xl/charts/chart${nc}.xml`,xChart(c)]);ov.push(`<Override PartName="/xl/charts/chart${nc}.xml" ContentType="application/vnd.openxmlformats-officedocument.drawingml.chart+xml"/>`);rel.push(`<Relationship Id="rId${k+1}" Type="${R}/chart" Target="../charts/chart${nc}.xml"/>`)});
+  ex.push([`xl/drawings/drawing${nd}.xml`,xDrawing(S.charts,nc-S.charts.length)],[`xl/drawings/_rels/drawing${nd}.xml.rels`,`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${rel.join("")}</Relationships>`],[`xl/worksheets/_rels/sheet${i+1}.xml.rels`,`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${R}/drawing" Target="../drawings/drawing${nd}.xml"/></Relationships>`]);
+  ov.push(`<Override PartName="/xl/drawings/drawing${nd}.xml" ContentType="application/vnd.openxmlformats-officedocument.drawing+xml"/>`)});
+ const es=[["[Content_Types].xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>${sheets.map((_,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")}${ov.join("")}</Types>`],
+ ["_rels/.rels",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${R}/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+ ["xl/workbook.xml",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="${R}"><sheets>${N}</sheets></workbook>`],
+ ["xl/_rels/workbook.xml.rels",`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${sheets.map((_,i)=>`<Relationship Id="rId${i+1}" Type="${R}/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join("")}<Relationship Id="rId${sheets.length+1}" Type="${R}/styles" Target="styles.xml"/></Relationships>`],
+ ["xl/styles.xml",styles],...sh.map((x,i)=>[`xl/worksheets/sheet${i+1}.xml`,x]),...ex].map(([name,t])=>({name,buf:enc.encode(t)}));
+ return new Blob([zipBlob(es)],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})}
+const cpCons=(s,a,b)=>s.iv.reduce((t,v)=>{const o=Math.min(v.t1,b)-Math.max(v.t0,a);return o>0?t+v.d*o/(v.t1-v.t0):t},0);
+const cpTyp=c=>c.concessionnaire?"Concessionnaire":"Divisionnaire";
+const ANS=()=>`Analyse - Synthèse consommation ${stm()}.xlsx`,ANR=()=>`Analyse - Relevés ${stm()}.xlsx`;
+const cpMois=(now,k)=>new Date(now.getFullYear(),now.getMonth()-k,1);
+async function cpExpRel(list,name,btn){if(!list.length)return;const t=btn&&btn.textContent;try{if(btn){btn.disabled=true;btn.textContent="Export…"}
+ const rl=await cpAllRl(list.map(c=>c.id)),SL={valide:"Validé",a_verifier:"À vérifier",rejete:"Rejeté"},hd=a=>a.map(v=>({v,s:"h"})),nb=v=>({v,s:"n1"}),now=new Date(),b0=cpMois(now,11),
+  ml=Array.from({length:12},(_,k)=>cpMois(now,11-k).toLocaleDateString("fr-FR",{month:"short",year:"numeric"})),
+  cnt=ml.map(()=>[0,0,0]),cm=ml.map(()=>0),ops={},cc={},
+  rows=[hd(["Site","Zone","Local","Compteur","Type de compteur","Référence","Date du relevé","Index (m³)","Consommation depuis le relevé valide précédent (m³)","Jours écoulés","Consommation moyenne (m³/jour)","Statut","Motif","Source","Saisi par","Appareil"])];
+ list.slice().sort((a,b)=>siteN(a.site_id).localeCompare(siteN(b.site_id),"fr")||a.nom.localeCompare(b.nom,"fr",{numeric:true})).forEach(c=>{let prev=null;const [cs,cz,cl]=cpLoc(c);
+  rl.filter(r=>r.compteur_id==c.id).forEach(r=>{let d=null,j=null,cj=null;const dt=new Date(r.releve_at),mi=(dt.getFullYear()-b0.getFullYear())*12+dt.getMonth()-b0.getMonth();
+   if(prev&&r.statut!=="rejete"){j=(dt-new Date(prev.releve_at))/864e5;d=+r.index_m3-+prev.index_m3;if(d>=0&&j>0)cj=d/Math.max(j,.5);else d=null}
+   rows.push([cs,cz,cl,c.nom,cpTyp(c),c.ref_concessionnaire||"",dt,{v:+r.index_m3,s:"n3"},d==null?null:{v:d,s:"n3"},j==null?null:{v:j,s:"n1"},cj==null?null:{v:cj,s:"n3"},SL[r.statut]||r.statut,r.motif||"",r.source==="qr"?"QR code":"Saisie manuelle",r.auteur_nom||"",r.appareil_id||""]);
+   if(mi>=0&&mi<12){cnt[mi][r.statut==="valide"?0:r.statut==="a_verifier"?1:2]++;if(r.statut==="valide"&&d!=null)cm[mi]+=d}
+   const o=(r.auteur_nom||"").trim()||"(non renseigné)";ops[o]=(ops[o]||0)+1;
+   if(r.statut==="valide"&&d!=null&&j>0){const q=cc[c.id]||(cc[c.id]={n:c.nom+" ("+siteN(c.site_id)+")",d:0,j:0});q.d+=d;q.j+=j}
+   if(r.statut==="valide")prev=r})});
+  const A=[],W=n=>{while(A.length<n)A.push([])},ch=[],S="Analyse";
+  if(rows.length>1){
+   A.push(hd(["Mois","Validés","À vérifier","Rejetés"]));ml.forEach((m,i)=>A.push([m,...cnt[i]]));
+   ch.push({kind:"stack",title:"Relevés par mois et par statut",cats:xref(S,0,2,0,13),series:[1,2,3].map((c,i)=>({name:xref(S,c,1),val:xref(S,c,2,c,13),color:["2F7D4F","C77D0A","B3261E"][i]})),a:[5,0,15,18]});
+   W(19);A.push(hd(["Mois","Consommation (m³)"]));ml.forEach((m,i)=>A.push([m,nb(cm[i])]));
+   ch.push({kind:"line",title:"Consommation mensuelle d'après les relevés validés (m³)",cats:xref(S,0,21,0,32),series:[{name:xref(S,1,20),val:xref(S,1,21,1,32)}],a:[5,19,15,37]});
+   const to=Object.entries(ops).sort((a,b)=>b[1]-a[1]).slice(0,10);W(38);A.push(hd(["Saisi par (10 premiers)","Nombre de relevés"]));to.forEach(([n,v])=>A.push([n,v]));
+   ch.push({kind:"barh",title:"Relevés par opérateur (10 premiers)",cats:xref(S,0,40,0,39+to.length),series:[{name:xref(S,1,39),val:xref(S,1,40,1,39+to.length)}],a:[5,38,15,56]});
+   const tc=Object.values(cc).filter(q=>q.j>0).map(q=>({n:q.n,v:q.d/q.j})).sort((a,b)=>b.v-a.v).slice(0,10);
+   if(tc.length){W(57);A.push(hd(["Compteur (10 premiers)","Consommation moyenne (m³/jour)"]));tc.forEach(q=>A.push([q.n,{v:q.v,s:"n3"}]));
+    ch.push({kind:"barh",title:"Consommation moyenne par jour (m³/jour, 10 premiers compteurs)",cats:xref(S,0,59,0,58+tc.length),series:[{name:xref(S,1,58),val:xref(S,1,59,1,58+tc.length)}],a:[5,57,15,75]})}}
+  const sheets=[];if(ch.length)sheets.push({name:S,rows:A,widths:[38,16,12,12,3],charts:ch,noGrid:true});
+  sheets.push({name:"Relevés",rows,filter:true,freeze:[4],widths:[22,16,18,24,15,18,17,12,22,10,14,12,28,16,18,14]});
+  dlB(xlsxBlob(sheets),name)}catch(e){alert("Export impossible : "+errMsg(e))}finally{if(btn){btn.disabled=false;btn.textContent=t}}}
+function cpExpSyn(){const list=CP.filter(cpF).sort((a,b)=>siteN(a.site_id).localeCompare(siteN(b.site_id),"fr")||a.nom.localeCompare(b.nom,"fr",{numeric:true})),now=new Date(),Y=now.getFullYear();
+ if(!list.length){alert("Aucun compteur à exporter.");return}
+ const ms=[];for(let k=11;k>=0;k--)ms.push([+cpMois(now,k),+cpMois(now,k-1)]);
+ const ml=ms.map(([a])=>new Date(a).toLocaleDateString("fr-FR",{month:"short",year:"numeric"})),yr=[[+new Date(Y,0,1),+new Date(Y+1,0,1)],[+new Date(Y-1,0,1),+new Date(Y,0,1)]],
+  hd=a=>a.map(v=>({v,s:"h"})),nb=v=>({v,s:"n1"}),sum=a=>a.reduce((x,y)=>x+y,0),
+  data=list.map(c=>{const s=cpStats(c);return{c,s,m:ms.map(([a,b])=>cpCons(s,a,b)),y:yr.map(([a,b])=>cpCons(s,a,b))}}),
+  rc=[hd(["Site","Zone","Local","Compteur","Type de compteur","Référence","Actif","Dernier index (m³)","Date du dernier relevé",...ml,"Total 12 mois (m³)",`Année ${Y} (m³)`,`Année ${Y-1} (m³)`,"Consommation habituelle (m³/jour)","Seuil d'alerte (m³/jour)","Relevés à vérifier","Alertes"])],
+  rs=[hd(["Site","Compteurs actifs",...ml,"Total 12 mois (m³)",`Année ${Y} (m³)`,`Année ${Y-1} (m³)`])];
+ data.forEach(({c,s,m,y})=>{const [cs,cz,cl]=cpLoc(c);rc.push([cs,cz,cl,c.nom,cpTyp(c),c.ref_concessionnaire||"",c.actif?"Oui":"Non",s.lastR?{v:+s.lastR.index_m3,s:"n3"}:null,s.lastR?new Date(s.lastR.releve_at):null,...m.map(nb),{v:sum(m),s:"bn"},nb(y[0]),nb(y[1]),s.base==null?null:{v:s.base,s:"n3"},c.seuil_jour_m3==null?null:{v:+c.seuil_jour_m3,s:"n3"},RL.filter(r=>r.compteur_id==c.id&&r.statut==="a_verifier").length,s.al.join(" ; ")])});
  const bs={};data.forEach(d=>(bs[d.c.site_id]=bs[d.c.site_id]||[]).push(d));
  const tm=ms.map(()=>0);let ty=[0,0];
- Object.keys(bs).sort((a,b)=>siteN(a).localeCompare(siteN(b),"fr")).forEach(id=>{const L=bs[id],m=ms.map((_,i)=>sum(L.map(d=>d.m[i]))),y=[0,1].map(i=>sum(L.map(d=>d.y[i])));m.forEach((v,i)=>tm[i]+=v);ty[0]+=y[0];ty[1]+=y[1];rs.push([siteN(id),...cpSiteInfo(id),L.filter(d=>d.c.actif).length,...m.map(nb),{v:sum(m),s:"bn"},nb(y[0]),nb(y[1])])});
- rs.push([{v:"TOTAL",s:"b"},"","","","",...tm.map(v=>({v,s:"bn"})),{v:sum(tm),s:"bn"},{v:ty[0],s:"bn"},{v:ty[1],s:"bn"}]);
- const notes=[[{v:"Notes",s:"b"}],["Export du "+now.toLocaleString("fr-FR")+(sv?" – site : "+siteN(sv):" – tous les sites")],["Consommation d'un mois = consommation entre relevés VALIDÉS, répartie au prorata du temps sur chaque mois. Le mois en cours est partiel."],["La consommation écoulée depuis le dernier relevé valide n'est pas comptée (elle le sera au relevé suivant)."],["Les relevés rejetés et à vérifier ne sont pas pris en compte dans la consommation."],["Les compteurs inactifs sont inclus (leur historique reste comptabilisé)."]];
- dlB(xlsxBlob([{name:"Par site",rows:rs,filter:true,freeze:[1],widths:[24,12,12,12,10,...ml.map(()=>10),14,14,14]},{name:"Par compteur",rows:rc,filter:true,freeze:[7],widths:[22,12,12,12,16,18,24,15,18,7,12,17,...ml.map(()=>10),14,14,14,16,14,10,40]},{name:"Notes",rows:notes,widths:[120]}]),`compteurs_consommation_${stm()}.xlsx`)}
+ const ids=Object.keys(bs).sort((a,b)=>siteN(a).localeCompare(siteN(b),"fr"));
+ ids.forEach(id=>{const L=bs[id],m=ms.map((_,i)=>sum(L.map(d=>d.m[i]))),y=[0,1].map(i=>sum(L.map(d=>d.y[i])));m.forEach((v,i)=>tm[i]+=v);ty[0]+=y[0];ty[1]+=y[1];rs.push([siteN(id),L.filter(d=>d.c.actif).length,...m.map(nb),{v:sum(m),s:"bn"},nb(y[0]),nb(y[1])])});
+ rs.push([{v:"TOTAL",s:"b"},"",...tm.map(v=>({v,s:"bn"})),{v:sum(tm),s:"bn"},{v:ty[0],s:"bn"},{v:ty[1],s:"bn"}]);
+ const nS=ids.length,P="Par site",S="Analyse",A=[hd(["Mois","Concessionnaires (m³)","Divisionnaires (m³)"])];
+ ms.forEach((_,i)=>A.push([ml[i],nb(sum(data.filter(d=>d.c.concessionnaire).map(d=>d.m[i]))),nb(sum(data.filter(d=>!d.c.concessionnaire).map(d=>d.m[i])))]));
+ A.push([]);A.push(["Un compteur divisionnaire mesure de l'eau déjà comptée"]);A.push(["par un concessionnaire : ne pas additionner les deux séries."]);
+ const top=data.map(d=>({n:d.c.nom+" ("+siteN(d.c.site_id)+")",v:sum(d.m)})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v).slice(0,10);
+ const ch=[{kind:"col",title:"Consommation mensuelle : concessionnaires et divisionnaires (m³)",cats:xref(S,0,2,0,13),series:[{name:xref(S,1,1),val:xref(S,1,2,1,13),color:"102D69"},{name:xref(S,2,1),val:xref(S,2,2,2,13),color:"C77D0A"}],a:[4,0,14,18]},
+  {kind:"stack",title:"Consommation mensuelle par site (m³)",cats:xref(P,2,1,13,1),series:ids.map((_,i)=>({name:xref(P,0,i+2),val:xref(P,2,i+2,13,i+2)})),a:[4,19,14,37]},
+  {kind:"col",title:`Consommation annuelle par site : ${Y} et ${Y-1} (m³)`,cats:xref(P,0,2,0,nS+1),series:[{name:xref(P,15,1),val:xref(P,15,2,15,nS+1),color:"102D69"},{name:xref(P,16,1),val:xref(P,16,2,16,nS+1),color:"9AA5B8"}],a:[4,38,14,56]}];
+ if(top.length){while(A.length<57)A.push([]);A.push(hd(["Compteur (10 premiers)","Total 12 mois (m³)"]));top.forEach(x=>A.push([x.n,nb(x.v)]));
+  ch.push({kind:"barh",title:"Les 10 compteurs les plus consommateurs, 12 mois (m³)",cats:xref(S,0,59,0,58+top.length),series:[{name:xref(S,1,58),val:xref(S,1,59,1,58+top.length)}],a:[4,57,14,75]})}
+ const filt=[$("cp_s").value?"site : "+siteN($("cp_s").value):"tous les sites",$("cp_t").value?($("cp_t").value==="c"?"compteurs concessionnaires":"compteurs divisionnaires"):"tous types de compteurs"].join(" – ");
+ const notes=[[{v:"Notes",s:"b"}],["Export du "+now.toLocaleString("fr-FR")+" – "+filt],["Feuille « Analyse » : graphiques de synthèse (mensuel, par site, annuel, 10 premiers compteurs). Feuilles « Par site » et « Par compteur » : données détaillées."],["Consommation d'un mois = consommation entre relevés VALIDÉS, répartie au prorata du temps sur chaque mois. Le mois en cours est partiel."],["La consommation écoulée depuis le dernier relevé valide n'est pas comptée (elle le sera au relevé suivant)."],["Les relevés rejetés et à vérifier ne sont pas pris en compte dans la consommation."],["Les compteurs inactifs sont inclus (leur historique reste comptabilisé)."]];
+ dlB(xlsxBlob([{name:S,rows:A,widths:[38,22,22,3],charts:ch,noGrid:true},{name:P,rows:rs,filter:true,freeze:[1],widths:[24,10,...ml.map(()=>10),14,14,14]},{name:"Par compteur",rows:rc,filter:true,freeze:[4],widths:[22,16,18,24,15,18,7,12,17,...ml.map(()=>10),14,14,14,16,14,10,40]},{name:"Notes",rows:notes,widths:[120]}]),ANS())}
+function cpAnalyse(){const ST=CP.filter(cpF).map(cpStats),now=Date.now(),sv=$("cp_s").value,tv=$("cp_t").value,ids=new Set(ST.map(x=>x.c.id)),
+ co=(a)=>ST.reduce((t,x)=>t+cpCons(x,now-a*864e5,now),0),late=ST.filter(x=>x.c.actif&&!x.def&&x.al.some(t=>/^aucun relevé/.test(t))).length,
+ chk=RL.filter(r=>r.statut==="a_verifier"&&ids.has(r.compteur_id)).length,def=ST.filter(x=>x.def).length,
+ sids=[...new Set(ST.map(x=>x.c.site_id))].sort((a,b)=>siteN(a).localeCompare(siteN(b),"fr")),col={};sids.forEach((x,i)=>col[x]=CPPAL[i%CPPAL.length]);
+ const K=(v,l,c)=>`<div class="kpi${c?" "+c:""}"><b>${v}</b><span>${l}</span></div>`,nmG=g=>g==="C"?"Concessionnaires":"Divisionnaires",
+ S=cpSeries(ST,365),G=cpSeries(ST,365,x=>x.c.concessionnaire?"C":"D"),top=ST.map(x=>({n:x.c.nom+" ("+siteN(x.c.site_id)+")",v:cpCons(x,now-365*864e5,now)})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v).slice(0,10),mx=top[0]?top[0].v:1;
+ $("an_t").textContent="Analyse des compteurs – "+(sv?siteN(sv):"tous les sites")+(tv?(tv==="c"?" – concessionnaires":" – divisionnaires"):"");
+ $("an_b").innerHTML=`<div class="kpis">${K(ST.filter(x=>x.c.actif).length,"compteurs actifs")}${K(fm3(co(30)),"m³ sur 30 jours")}${K(fm3(co(365)),"m³ sur 12 mois")}${K(def,"en défaut / fuite",def?"bad":"")}${K(late,"relevés en retard",late?"warn":"")}${K(chk,"relevés à vérifier",chk?"warn":"")}</div>
+ <h3>Consommation mensuelle par site (12 mois)</h3>${cpBars(S,sids,col)}<div class="cplg">${sids.map(x=>`<span><i style="background:${col[x]}"></i>${esc(siteN(x))}</span>`).join("")}</div>
+ <h3>Compteurs concessionnaires</h3>${cpBars(G,["C"],{C:"#102d69"},nmG)}<h3>Compteurs divisionnaires</h3>${cpBars(G,["D"],{D:"#c77d0a"},nmG)}
+ <p class="mute" style="font-size:12px">Un compteur divisionnaire mesure de l'eau déjà comptée par un compteur concessionnaire : n'additionnez pas les deux séries.</p>
+ <h3>10 compteurs les plus consommateurs (12 mois)</h3>${top.length?top.map(x=>`<div class="tb"><span class="tn">${esc(x.n)}</span><span class="tbar"><i style="width:${Math.max(2,x.v/mx*100)}%"></i></span><span class="tv">${fm3(x.v)} m³</span></div>`).join(""):'<p class="empty">Aucune consommation calculable.</p>'}`;
+ $("an_xs").onclick=cpExpSyn;$("an_xr").onclick=e=>cpExpRel(CP.filter(cpF),ANR(),e.currentTarget);$("dAn").showModal()}
 function cpTicket(rid){const r=RL.find(x=>x.id==rid),c=r&&CP.find(x=>x.id==r.compteur_id);if(!c)return;$("dCp").close();$("new").onclick();
  const fu=/anormale/.test(r.motif||"");$("ns").value=c.site_id;$("nt2").innerHTML=tOpts(c.site_id);if(c.zone_id)$("nt2").value=c.zone_id;$("nl").value=c.local||"";
  const ca=cats.find(x=>/travaux|maint/i.test(x.nom))||cats[0];if(ca){$("ncat").value=ca.id;$("ncorps").innerHTML=corpsOpts(ca.id);const cp=corps.find(x=>x.categorie_id==ca.id&&/plomb|eau/i.test(x.nom));if(cp)$("ncorps").value=cp.id}
  $("nt").value=`${fu?"Fuite suspectée":"Relevé à contrôler"} – compteur ${c.nom}`;
  $("nd").value=`Compteur d'eau « ${c.nom} »${c.ref_concessionnaire?" (réf. "+c.ref_concessionnaire+")":""}.\nRelevé du ${fdh(r.releve_at)} : ${fm3(r.index_m3)} m³ (saisi par ${r.auteur_nom||"—"}).\nMotif : ${r.motif||"—"}.\nÀ contrôler sur place.`;$("np").value=fu?"haute":"normale"}
-$("cpd").addEventListener("click",e=>{const b=e.target.closest("[data-tkr]");if(b)cpTicket(b.dataset.tkr);const x=e.target.closest("#cpxr1");if(x){const c=CP.find(y=>y.id==CPCUR);if(c)cpExpRel([c],`releves_${c.nom.replace(/[^\w-]+/g,"_")}_${stm()}.xlsx`,x)}});
+$("cpd").addEventListener("click",e=>{const b=e.target.closest("[data-tkr]");if(b)cpTicket(b.dataset.tkr);const x=e.target.closest("#cpxr1");if(x){const c=CP.find(y=>y.id==CPCUR);if(c)cpExpRel([c],`Analyse - Relevés - ${svgName(c)} ${stm()}.xlsx`,x)}});
 $("cp_late").addEventListener("click",e=>{const l=e.target.closest("[data-cpl]");if(l){e.preventDefault();cpDetail(l.dataset.cpl)}});
-$("cp_xs").onclick=cpExpSyn;$("cp_xr").onclick=e=>{const sv=$("cp_s").value;cpExpRel(CP.filter(cpF),`compteurs_releves_${stm()}.xlsx`,e.currentTarget)};
+$("cp_an").onclick=cpAnalyse;
 function cpDetail(id){const c=CP.find(x=>x.id==id);if(!c)return;CPCUR=c.id;const s=cpStats(c),m=gmap(c),rl=RL.filter(r=>r.compteur_id==c.id).slice().reverse();
  const tl=rl.slice(0,60).map(r=>{const prev=RL.filter(p=>p.compteur_id==c.id&&p.statut==="valide"&&(p.releve_at<r.releve_at||(p.releve_at===r.releve_at&&p.id<r.id))).pop(),dl=prev&&r.index_m3>=prev.index_m3?fm3(r.index_m3-prev.index_m3):"—",ap=APP.find(a=>a.appareil_id===r.appareil_id);
   return`<tr class="${r.statut==="rejete"?"arc":""}"><td>${fdh(r.releve_at)}</td><td class="num">${fm3(r.index_m3)}</td><td class="num">${dl}</td><td>${esc(r.auteur_nom||(r.source==="manuel"?"saisie manuelle":"—"))}</td><td title="${esc(r.appareil_id||"")}">${r.appareil_id?`<a href="#" data-apl="${esc(r.appareil_id)}">${esc(ap&&(ap.libelle||"").trim()?ap.libelle.trim():r.appareil_id.slice(0,6))}</a>`:"—"}${ap&&ap.statut!=="inconnu"?` <span class="tag ${ap.statut==="fiable"?"s-resolue":"p-urgente"}">${ap.statut}</span>`:""}</td><td>${r.statut==="valide"?"":r.statut==="rejete"?`<span class="tag p-urgente" title="${esc(r.motif||"")}">rejeté</span>`:`<span class="tag" style="background:var(--bad);color:#fff;border-color:var(--bad);font-weight:700">À VÉRIFIER</span><div style="color:var(--bad);font-size:12px;font-weight:600;white-space:normal">${esc(r.motif||"")}</div>`}</td><td>${canCp()?(r.statut==="valide"?`<button class="sec" data-rr="${r.id}" data-to="rejete">Rejeter</button>`:`<button class="sec" data-rr="${r.id}" data-to="valide">${r.statut==="rejete"?"Rétablir":"Valider"}</button>${r.statut==="a_verifier"?`<button class="sec" data-rr="${r.id}" data-to="rejete">Rejeter</button><button class="sec" data-tkr="${r.id}" title="Créer un ticket prérempli">Créer un ticket</button>`:""}`):""}</td></tr>`}).join("");
@@ -1151,7 +1216,7 @@ function cpDetail(id){const c=CP.find(x=>x.id==id);if(!c)return;CPCUR=c.id;const
  <div class="row dper" style="margin:8px 0">${[30,90,180,365].map(d=>`<button class="${CPD===d?"":"sec"}" data-cpd="${d}">${d} j</button>`).join("")}</div>${cpChart(s)}
  ${canCp()?`<div class="row" style="margin:12px 0;align-items:end"><div><label for="cpx">Saisie manuelle d'un index (m³)</label><input id="cpx" inputmode="decimal" placeholder="ex. 12345,6"></div><div><label for="cpt">Date et heure</label><input id="cpt" type="datetime-local"></div><button id="cpxb" style="flex:0 0 auto">Ajouter</button></div><div id="cpxm" class="msg"></div>`:""}
  <div class="table"><table class="cpt"><thead><tr><th>Date</th><th class="num">Index (m³)</th><th class="num">Conso (m³)</th><th>Auteur</th><th>Libellé</th><th>Statut</th><th></th></tr></thead><tbody>${tl||'<tr><td colspan="7" class="empty">Aucun relevé.</td></tr>'}</tbody></table></div>
- <div class="row xfoot">${canCp()?'<button type="button" class="sec" id="cpedit">Modifier le compteur / QR code</button>':""}<button type="button" class="sec" id="cpxr1">Exporter les relevés (CSV)</button><button type="button" class="sec" data-close>Fermer</button></div>`;
+ <div class="row xfoot">${canCp()?'<button type="button" class="sec" id="cpedit">Modifier le compteur / QR code</button>':""}<button type="button" class="sec" id="cpxr1">Télécharger les relevés (Excel)</button><button type="button" class="sec" data-close>Fermer</button></div>`;
  if(canCp()){const d=new Date(Date.now()-new Date().getTimezoneOffset()*6e4);$("cpt").value=d.toISOString().slice(0,16);
   $("cpedit").onclick=()=>cpEdit(c.id);
   $("cpxb").onclick=async()=>{const v=parseFloat($("cpx").value.replace(/\s/g,"").replace(",","."));if(!isFinite(v)||v<0){$("cpxm").textContent="Index invalide.";return}
@@ -1187,15 +1252,27 @@ const svgName=c=>(siteN(c.site_id)+" - "+c.nom).normalize("NFC").replace(/[\\/:*
 const svgPur=t=>{const M=QR.matrix(t),n=M.length;let d="";M.forEach((r,y)=>r.forEach((b,x)=>{if(b)d+=`<rect x="${x}" y="${y}" width="1" height="1"/>`}));
  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n} ${n}">${d}</svg>`};
 const svgBlob=c=>new Blob([svgPur(cpUrl(c))],{type:"image/svg+xml"});
-$("ce_sv").onclick=()=>{const c=CP.find(x=>x.id==CPE);if(c)dlB(svgBlob(c),"QR "+svgName(c)+".svg")};
-$("cp_sv").onclick=()=>{const L=CP.filter(c=>c.actif&&cpF(c));if(!L.length){alert("Aucun compteur actif à exporter.");return}
- const enc=new TextEncoder(),used={},es=L.map(c=>{let n="QR "+svgName(c),k=n,i=2;while(used[k.toLowerCase()])k=n+" ("+i++ +")";used[k.toLowerCase()]=1;return{name:k+".svg",buf:enc.encode(svgPur(cpUrl(c)))}});
- dlB(es.length===1?svgBlob(L[0]):zipBlob(es),es.length===1?es[0].name:`QR_compteurs_${stm()}.zip`)};
+const cpQrZip=(ext,mk)=>{const L=CP.filter(c=>c.actif&&cpF(c));if(!L.length){alert("Aucun compteur actif à exporter.");return}
+ const enc=new TextEncoder(),used={},es=L.map(c=>{let n="QR "+svgName(c),k=n,i=2;while(used[k.toLowerCase()])k=n+" ("+i++ +")";used[k.toLowerCase()]=1;return{name:k+"."+ext,buf:enc.encode(mk(cpUrl(c)))}});
+ dlB(es.length===1?new Blob([es[0].buf]):zipBlob(es),es.length===1?es[0].name:`QR_compteurs_${ext.toUpperCase()}_${stm()}.zip`)};
+// DXF : segments LINE le long du contour des modules noirs (1 module = 1 unité, origine en bas à gauche)
+const dxfPur=t=>{const M=QR.matrix(t),n=M.length,k=(x,y)=>x>=0&&y>=0&&x<n&&y<n&&M[y][x]?1:0,L=[],ln=(a,b,c,d)=>L.push("0\nLINE\n8\n0\n10\n"+a+"\n20\n"+b+"\n11\n"+c+"\n21\n"+d);
+ for(let y=0;y<=n;y++)for(let x=0;x<n;){if(k(x,y-1)!==k(x,y)){let e=x+1;while(e<n&&k(e,y-1)!==k(e,y))e++;ln(x,n-y,e,n-y);x=e}else x++}
+ for(let x=0;x<=n;x++)for(let y=0;y<n;){if(k(x-1,y)!==k(x,y)){let e=y+1;while(e<n&&k(x-1,e)!==k(x,e))e++;ln(x,n-y,x,n-e);y=e}else y++}
+ return"0\nSECTION\n2\nENTITIES\n"+L.join("\n")+"\n0\nENDSEC\n0\nEOF\n"};
+const dxfBlob=c=>new Blob([dxfPur(cpUrl(c))],{type:"application/dxf"});
+// menu déroulant du bouton QR code (réservé à l'administrateur)
+function cpMenu(btn,items){document.querySelectorAll(".cpmenu").forEach(m=>m.remove());const m=document.createElement("div");m.className="cpmenu";
+ items.forEach(([t,f])=>{const b=document.createElement("button");b.type="button";b.textContent=t;b.onclick=()=>{m.remove();f()};m.appendChild(b)});
+ (btn.closest("dialog")||document.body).appendChild(m);const r=btn.getBoundingClientRect(),w=m.offsetWidth;m.style.top=r.bottom+4+"px";m.style.left=Math.max(4,Math.min(r.right-w,innerWidth-w-4))+"px";
+ const off=e=>{if(e.type==="keydown"&&e.key!=="Escape")return;if(e.type==="click"&&m.contains(e.target))return;m.remove();document.removeEventListener("click",off,true);document.removeEventListener("keydown",off,true)};
+ setTimeout(()=>{document.addEventListener("click",off,true);document.addEventListener("keydown",off,true)})}
+$("cp_qm").onclick=e=>{if(!canCp())return;cpMenu(e.currentTarget,[["À imprimer",()=>cpPrint(CP.filter(c=>c.actif&&cpF(c)))],["SVG",()=>cpQrZip("svg",svgPur)],["DXF",()=>cpQrZip("dxf",dxfPur)]])};
+$("ce_qm").onclick=e=>{const c=CP.find(x=>x.id==CPE);if(!c||!canCp())return;cpMenu(e.currentTarget,[["À imprimer",()=>cpPrint([c])],["SVG",()=>dlB(svgBlob(c),"QR "+svgName(c)+".svg")],["DXF",()=>dlB(dxfBlob(c),"QR "+svgName(c)+".dxf")]])};
 $("ce_cp").onclick=async()=>{try{await navigator.clipboard.writeText($("ce_url").value);$("ce_m").style.color="var(--ok)";$("ce_m").textContent="Lien copié."}catch(e){$("ce_url").select()}};
 $("ce_re").onclick=async()=>{if(!CPE||!confirm("Régénérer le QR code ? Les QR déjà imprimés et collés ne fonctionneront plus."))return;
  const b=new Uint8Array(10);crypto.getRandomValues(b);const t=Array.from(b,x=>x.toString(16).padStart(2,"0")).join("");const {error}=await sb.from("compteurs").update({token:t}).eq("id",CPE);
  if(error){$("ce_m").textContent=errMsg(error);return}await loadCp();cpEdit(CPE)};
-$("ce_pr").onclick=()=>{const c=CP.find(x=>x.id==CPE);if(c)cpPrint([c])};
 $("ce_del").onclick=async()=>{const c=CP.find(x=>x.id==CPE);if(!c||!confirm(`Supprimer définitivement « ${c.nom} » et tous ses relevés ?`))return;const {error}=await sb.from("compteurs").delete().eq("id",c.id);if(error){$("ce_m").textContent=errMsg(error);return}$("dCe").close();await loadCp()};
 // --- planche de QR codes à imprimer
 function cpPrint(list){if(!list.length){alert("Aucun compteur à imprimer.");return}
@@ -1216,7 +1293,6 @@ $("cpa").onchange=async e=>{const t=e.target,id=t.dataset.as||t.dataset.al;if(!i
 // --- branchements
 $("tabc").onclick=()=>{tab="c";render();loadCp()};setInterval(()=>{if(CPOK()&&CPL)loadCp()},6e5);
 ["cp_s","cp_t","cp_a"].forEach(i=>$(i).onchange=renderCp);$("cp_q").oninput=renderCp;$("cp_r").onclick=loadCp;$("colc").onclick=e=>openCols("c",e.currentTarget);$("cpbody").addEventListener("click",hdClick("c"));$("cp_new").onclick=()=>cpEdit(null);$("cp_ap").onclick=cpApp;
-$("cp_qr").onclick=()=>{const sv=$("cp_s").value;cpPrint(CP.filter(c=>c.actif&&(!sv||c.site_id==sv)))};
 $("cpbody").addEventListener("click",e=>{if(e.target.closest("button.hb,button.hf,.rs"))return;const tr=e.target.closest("tr[data-cp]");if(tr)cpDetail(tr.dataset.cp)});
 $("cpd").onclick=async e=>{const d=e.target.closest("[data-cpd]");if(d){CPD=+d.dataset.cpd;cpDetail(CPCUR);return}
  const b=e.target.closest("[data-rr]");if(!b)return;let motif=null;if(b.dataset.to==="rejete"){motif=prompt("Motif du rejet (facultatif) :");if(motif===null)return}
