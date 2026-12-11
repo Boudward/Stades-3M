@@ -1,4 +1,4 @@
-/* STADES 3M – feuille de style – version 4.31.1 */
+/* STADES 3M – feuille de style – version 4.32.0 */
 :root{--bg:#eef1f7;--ink:#1c2b33;--mute:#5d6e77;--line:#d3d9e6;--accent:#102d69;--warn:#c8641b;--bad:#b3261e;--ok:#2f7d4f;font-family:"Segoe UI",system-ui,sans-serif}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-size:15px}
 header{background:var(--accent);color:#fff;padding:10px 20px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
@@ -119,12 +119,12 @@ table.cpt{width:100%;border-collapse:collapse;font-size:14px}.cpt th,.cpt td{pad
 /* 4.15.0 : les boutons d'action ne sont jamais tronqués par « … » */
 .rt td.ac{overflow:visible;text-overflow:clip}
 
-/* 4.31.1 – alerte ticket sensible */
+/* 4.32.0 – alerte ticket sensible */
 #sensb{background:#b3261e;color:#fff;padding:8px 16px;font-weight:600}#sensb .sb1{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:3px 0}#sensb button{background:#fff;color:#b3261e;border:0;padding:4px 10px;border-radius:6px;font-weight:700;cursor:pointer}
 
-/* 4.31.1 – case « ticket sensible » mise en évidence */
+/* 4.32.0 – case « ticket sensible » mise en évidence */
 label.ck.sens{display:flex;align-items:flex-start;gap:8px;margin:0 0 10px;padding:6px 10px;border:1px solid #e6cfcc;border-radius:8px;background:#fcf6f5;color:#7a2a24;font-weight:600;font-size:13.5px;cursor:pointer}label.ck.sens input{width:18px;height:18px;margin-top:1px;accent-color:#b3261e;flex:none}label.ck.sens small{display:block;margin-top:1px;font-weight:400;font-size:12px;color:#6b6b6b}
-/* 4.31.1 – graphiques de consommation par site et global */
+/* 4.32.0 – graphiques de consommation par site et global */
 .cpgr{margin:2px 0}
 #cp_gr .dper button{flex:0 0 auto}
 .rt td[data-k=ph]{text-align:center}
@@ -136,3 +136,18 @@ label.ck.sens{display:flex;align-items:flex-start;gap:8px;margin:0 0 10px;paddin
 #an_b h3{font-size:14px;margin:14px 0 4px}.cplg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;margin:4px 0}.cplg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px}
 .tb{display:flex;align-items:center;gap:8px;font-size:13px;margin:3px 0}.tn{flex:0 0 36%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tbar{flex:1;background:rgba(0,0,0,.06);border-radius:4px;height:12px}.tbar i{display:block;height:100%;background:#102d69;border-radius:4px}.tv{flex:0 0 90px;text-align:right}
 .sqb{flex:0 0 40px!important}.sqb .ico{display:block!important}
+/* Contrôle des prestations de ménage (4.32.0) */
+.mn-nav{display:flex;gap:6px;flex-wrap:wrap}.mn-nav button{padding:8px 14px}
+.mn-chip{display:inline-block;padding:2px 8px;border-radius:10px;font-size:12px;font-weight:600;background:rgba(0,0,0,.07);white-space:nowrap}.mn-chip.bl{background:#dbe6fb;color:#102d69}.mn-chip.or{background:#fde9d3;color:#8a4a0c}.mn-chip.rd{background:#fbe1de;color:#b3261e}.mn-chip.gr{background:#e1f2e7;color:#2f7d4f}
+.mn-w{color:#b3600f;font-size:12px}.mn-card{border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0}
+.mn-sum{display:flex;flex-wrap:wrap;gap:6px 18px;margin:10px 0;padding:8px 10px;background:#e8edf7;border-radius:8px;font-size:14px;position:sticky;top:0;z-index:2}
+.mn-z{border:1px solid var(--line);border-radius:10px;margin:8px 0;padding:0 10px}.mn-z>summary{cursor:pointer;padding:10px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.mn-z>summary button{padding:4px 10px;font-size:13px;margin-left:auto}
+.mn-zc{font-size:12px;opacity:.75}.mn-zc.nc{color:#b3261e;font-weight:700;opacity:1}
+.mnl{border-top:1px solid var(--line);padding:8px 0}.mnl-t{font-size:15px;margin-bottom:6px}.mnl-b{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.mnl-b button{padding:7px 12px;font-size:14px;background:#fff;color:var(--ink,#1c2b33);border:1px solid var(--line)}
+.mnl-b button.on{color:#fff}.mnl.conforme .mnl-b button.on{background:#2f7d4f;border-color:#2f7d4f}.mnl.non_conforme .mnl-b button.on{background:#b3261e;border-color:#b3261e}.mnl.sans_objet .mnl-b button.on{background:#6b7a99;border-color:#6b7a99}
+.mnl.non_conforme{background:#fdf3f2;margin:0 -10px;padding:8px 10px}
+.mn-cam{display:inline-flex;align-items:center;justify-content:center;width:38px;height:34px;border:1px solid var(--line);border-radius:8px;cursor:pointer;background:#fff;font-size:17px;position:relative;overflow:hidden}.mn-cam input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.mnph{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.mnph button{padding:0;width:64px;height:64px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}.mnph img{width:100%;height:100%;object-fit:cover;display:block}
+.mn-pad{width:100%;max-width:420px;height:150px;border:1px dashed #6b7a99;border-radius:8px;background:#fff;display:block;touch-action:none;margin:6px 0}.mn-sig{max-width:260px;border:1px solid var(--line);border-radius:8px;background:#fff;display:block;margin:6px 0}
+.mn-sigs>div{flex:1 1 280px}
