@@ -102,7 +102,7 @@ function mnVEch(){const lim=new Date(Date.now()+60*864e5),old=new Date(Date.now(
 
 // ----- manifestations -----
 function mnVMan(){const L=MN.man.filter(mnSite).slice().sort((a,b)=>a.date_match.localeCompare(b.date_match));const now=mnYmd(new Date());
- return `<div class="row" style="margin:0 0 8px"><button type="button" id="mn_new" style="flex:0 0 auto">Ajouter une manifestation</button><button type="button" class="sec" id="mn_imp" style="flex:0 0 auto">Importer un calendrier (Excel / CSV)</button><input type="file" id="mn_file" accept=".xlsx,.csv,.txt" class="hide"></div>
+ return `<div class="row" style="margin:0 0 8px"><button type="button" id="mn_new" style="flex:0 0 auto">Ajouter une manifestation</button><button type="button" class="sec" id="mn_imp" style="flex:0 0 auto">Importer un calendrier (Excel / CSV)</button><input type="file" id="mn_file" accept=".xlsx,.csv,.txt" class="hide"><button type="button" class="sec" id="mn_sync" style="flex:0 0 auto">Mettre à jour depuis les calendriers en ligne</button><a class="lnk" id="mn_html" style="align-self:center">ou depuis des pages enregistrées</a><input type="file" id="mn_htmlf" accept=".html,.htm" multiple class="hide"></div>
  <p class="meta" style="margin:0 0 8px">Nombre de manifestations : ${L.length}. Colonnes attendues à l'import : Site, Date, Journée, Adversaire, Compétition, Coup d'envoi.</p>
  <div class="table"><table><thead><tr><th>Date</th><th>Heure</th><th>Site</th><th>Libellé</th><th>Type</th><th>Statut</th><th></th></tr></thead><tbody>${L.map(m=>`<tr class="${m.date_match<now?"arc":""}"><td class="nw">${esc(mnDd(mnD(m)))}</td><td>${m.heure?esc(m.heure.slice(0,5)):'<span class="mn-w">à saisir</span>'}</td><td>${esc(siteN(m.site_id))}</td><td>${esc(m.libelle)}${m.competition?`<br><span class="meta">${esc(m.competition)}</span>`:""}</td><td>${esc(MNT[m.type])}</td><td>${m.statut==="prevue"?"Prévue":m.statut==="annulee"?"Annulée":"Reportée"}</td><td class="nw"><a class="lnk" data-me="${m.id}">modifier</a></td></tr>`).join("")||'<tr><td colspan="7" class="empty">Aucune manifestation.</td></tr>'}</tbody></table></div>`}
 function mnEditMan(id){const m=id?MN.man.find(x=>x.id==id):null;$("mm_t").textContent=m?"Modifier la manifestation":"Nouvelle manifestation";
@@ -136,8 +136,8 @@ function mnCsv(s){const sep=(s.split("\n")[0].match(/;/g)||[]).length>=(s.split(
 const mnDate=v=>{if(typeof v==="number"&&v>20000){const d=new Date(Date.UTC(1899,11,30)+Math.round(v)*864e5);return`${d.getUTCFullYear()}-${mnP2(d.getUTCMonth()+1)}-${mnP2(d.getUTCDate())}`}
  const s=String(v||"").trim();let m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);if(m)return`${m[1]}-${m[2]}-${m[3]}`;m=s.match(/^(\d{1,2})[\/.-](\d{1,2})[\/.-](\d{2,4})/);if(m)return`${m[3].length==2?"20"+m[3]:m[3]}-${mnP2(m[2])}-${mnP2(m[1])}`;return null};
 const mnHeure=v=>{if(typeof v==="number"&&v>0&&v<1){const mi=Math.round(v*1440);return`${mnP2(Math.floor(mi/60))}:${mnP2(mi%60)}`}const m=String(v||"").match(/(\d{1,2})\s*[h:]\s*(\d{2})?/i);return m?`${mnP2(m[1])}:${mnP2(m[2]||"00")}`:null};
-let MNI=[];
-async function mnImportFile(f){const m=$("mi_m");m.textContent="";$("mi_b").innerHTML="Lecture du fichier…";$("dMi").showModal();
+let MNI=[],MNS=[],mnMode="imp";
+async function mnImportFile(f){mnMode="imp";document.querySelector("#dMi h2").textContent="Import du calendrier";const m=$("mi_m");m.textContent="";$("mi_b").innerHTML="Lecture du fichier…";$("dMi").showModal();
  try{const rows=/\.xlsx$/i.test(f.name)?await mnXlsx(await f.arrayBuffer()):mnCsv(new TextDecoder("utf-8").decode(await f.arrayBuffer()));
   const hi=rows.findIndex(r=>r&&r.some(c=>mnNorm(c)==="date")&&r.some(c=>mnNorm(c)==="site")),H=(rows[hi]||[]).map(mnNorm);if(hi<0)throw new Error("En-têtes introuvables : le tableau doit contenir au moins les colonnes « Site » et « Date ».");
   const ix=k=>H.findIndex(h=>h.startsWith(k)),iS=ix("site"),iD=ix("date"),iJ=ix("journee"),iA=ix("adversaire")>=0?ix("adversaire"):ix("libelle"),iC=ix("competition"),iH=H.findIndex(h=>h.includes("envoi")||h.startsWith("heure"));
@@ -148,9 +148,47 @@ async function mnImportFile(f){const m=$("mi_m");m.textContent="";$("mi_b").inne
   if(!MNI.length)throw new Error("Aucune ligne exploitable dans ce fichier.");mnImpRender()}
  catch(e){$("mi_b").innerHTML="";m.textContent=e.message||String(e)}}
 function mnImpRender(){$("mi_b").innerHTML=`<p class="meta">${MNI.length} ligne(s) lue(s). Les manifestations déjà présentes (même site, même date) sont décochées. Vérifiez le type : « intermédiaire » et « normal » sont proposés par défaut.</p><div class="table"><table><thead><tr><th></th><th>Site</th><th>Date</th><th>Heure</th><th>Libellé</th><th>Type</th></tr></thead><tbody>${MNI.map((o,i)=>`<tr class="${o.dup?"arc":""}"><td><input type="checkbox" data-ii="${i}" data-k="on"${o.on?" checked":""} aria-label="Importer"></td><td>${o.site_id?esc(siteN(o.site_id)):`<select data-ii="${i}" data-k="site_id"><option value="">— ${esc(o.site_txt)} ? —</option>${sOpts()}</select>`}</td><td class="nw">${esc(o.date_match.split("-").reverse().join("/"))}</td><td>${o.heure?esc(o.heure):'<span class="mn-w">à saisir</span>'}</td><td>${esc(o.libelle)}${o.dup?' <span class="meta">(déjà présent)</span>':""}</td><td><select data-ii="${i}" data-k="type">${O((o.site_id?mnTypesSite(o.site_id):Object.keys(MNT)).map(t=>[t,MNT[t]]),o.type)}</select></td></tr>`).join("")}</tbody></table></div>`}
-async function mnImportGo(){const L=MNI.filter(o=>o.on&&o.site_id);if(!L.length){$("mi_m").textContent="Aucune ligne sélectionnée (site à préciser ?).";return}
+async function mnImportGo(){if(mnMode==="sync")return mnSyncGo();const L=MNI.filter(o=>o.on&&o.site_id);if(!L.length){$("mi_m").textContent="Aucune ligne sélectionnée (site à préciser ?).";return}
  const rows=L.map(o=>({site_id:o.site_id,date_match:o.date_match,heure:o.heure,libelle:o.libelle,competition:o.competition,journee:o.journee,type:o.type,statut:"prevue"}));
  const r=await sb.from("mn_manifestations").upsert(rows,{onConflict:"site_id,date_match,libelle",ignoreDuplicates:true});if(r.error){$("mi_m").textContent=errMsg(r.error);return}
+ $("dMi").close();await mnLoad();MN.vue="man";renderMn()}
+
+// ----- mise à jour depuis les calendriers en ligne (calendrier_auto.json, tenu à jour par une tâche GitHub) -----
+const MNS_CLUB={mhr:"manoir",mhsc:"mosson"},MNS_STOP=new Set(["stade","aviron","club","olympique","union","section","football","rugby","saint","real","atletico","sporting"]);
+const mnWords=s=>mnNorm(s).replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(w=>w.length>=3&&!MNS_STOP.has(w));
+function mnSameTeam(a,b){const A=mnWords(a),B=mnWords(b);return A.some(x=>B.some(y=>x===y||(x.length>=5&&y.length>=5&&x.slice(0,5)===y.slice(0,5))))}
+const mnDays=(a,b)=>Math.abs(Math.round((new Date(a+"T12:00")-new Date(b+"T12:00"))/864e5));
+async function mnSync(files){mnMode="sync";document.querySelector("#dMi h2").textContent="Mise à jour du calendrier";$("mi_m").textContent="";$("mi_b").innerHTML="Lecture du calendrier en ligne…";$("dMi").showModal();
+ try{let src,info="";
+  if(files){const L=[];for(const f of files){const h=await f.text(),c=calDevine(h);if(!c)throw new Error("« "+f.name+" » n'est pas une page de calendrier reconnue (MHR ou MHSC).");L.push(...calParse(h,c).filter(m=>m.domicile&&!/amical/i.test(m.competition)))}
+   src={matchs:L.map(m=>({club:m.club,date:m.date,heure:m.heure,adversaire:m.adversaire,competition:m.competition,journee:m.journee,approx:m.approx})),sources:{}};info="Pages enregistrées lues."}
+  else{const r=await fetch("calendrier_auto.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error("Calendrier en ligne indisponible (fichier calendrier_auto.json introuvable).");src=await r.json()}
+  const today=mnYmd(new Date()),sites_={};for(const c of ["mhr","mhsc"])sites_[c]=sites.find(s=>mnNorm(s.nom).includes(MNS_CLUB[c]));
+  MNS=[];const vus=new Set();
+  src.matchs.filter(m=>m.date>=today).forEach(m=>{const st=sites_[m.club];if(!st)return;
+   const ex=MN.man.find(x=>x.site_id==st.id&&x.statut!=="annulee"&&!vus.has(x.id)&&(x.date_match===m.date||(mnDays(x.date_match,m.date)<=10&&mnSameTeam(x.libelle,m.adversaire))));
+   const o={site_id:st.id,club:m.club,date_match:m.date,heure:m.heure||null,libelle:m.adversaire,competition:m.competition||null,journee:m.journee||null,approx:!!m.approx,type:mnTypesSite(st.id)[0]};
+   if(ex){vus.add(ex.id);o.ex=ex;const exH=ex.heure?ex.heure.slice(0,5):null;
+    const dChg=ex.date_match!==m.date,hChg=!!m.heure&&m.heure!==exH;
+    if(m.approx&&ex.date_match!==m.date){o.kind="same"}else if(dChg||hChg){o.kind="chg";o.dChg=dChg;o.hChg=hChg;o.ctl=MN.cl.some(c=>c.manifestation_id===ex.id);o.on=!o.ctl}else o.kind="same"}
+   else{o.kind="new";o.on=!m.approx}
+   MNS.push(o)});
+  const manquants=MN.man.filter(x=>x.date_match>=today&&x.statut==="prevue"&&!vus.has(x.id)&&MN.man&&src.matchs.some(m=>sites_[m.club]&&sites_[m.club].id==x.site_id));
+  MNS.manquants=manquants;MNS.src=src;MNS.info=info;mnSyncRender()}
+ catch(e){$("mi_b").innerHTML="";$("mi_m").textContent=e.message||String(e)}}
+function mnSyncRender(){const N=MNS.filter(o=>o.kind==="new"),C=MNS.filter(o=>o.kind==="chg"),S=MNS.filter(o=>o.kind==="same").length,src=MNS.src||{},srcs=src.sources||{};
+ const etat=["mhr","mhsc"].map(c=>{const s=srcs[c];return s?`${c==="mhr"?"MHR":"MHSC"} : ${s.ok?"à jour":'<span class="mn-w">échec de la dernière lecture, données anciennes</span>'}${s.maj?" ("+new Date(s.maj).toLocaleDateString("fr-FR")+")":""}`:""}).filter(Boolean).join(" · ");
+ const row=o=>`<tr><td><input type="checkbox" data-sy="${MNS.indexOf(o)}"${o.on?" checked":""} aria-label="Appliquer"></td><td>${esc(siteN(o.site_id))}</td><td class="nw">${o.kind==="chg"&&o.dChg?`<s class="meta">${esc(o.ex.date_match.split("-").reverse().join("/"))}</s> `:""}${esc(o.date_match.split("-").reverse().join("/"))}${o.approx?' <span class="mn-w">date indicative (week-end)</span>':""}</td><td class="nw">${o.kind==="chg"&&o.hChg&&o.ex.heure?`<s class="meta">${esc(o.ex.heure.slice(0,5))}</s> `:""}${o.heure?esc(o.heure):'<span class="mn-w">à saisir</span>'}</td><td>${esc(o.libelle)}<br><span class="meta">${esc(o.competition||"")}${o.journee?" · J"+o.journee:""}</span>${o.ctl?'<br><span class="mn-w">un contrôle existe déjà : vérifier avant de modifier</span>':""}</td></tr>`;
+ const T=(L)=>`<div class="table"><table><thead><tr><th></th><th>Site</th><th>Date</th><th>Heure</th><th>Match</th></tr></thead><tbody>${L.map(row).join("")}</tbody></table></div>`;
+ $("mi_b").innerHTML=`<p class="meta">${etat}${MNS.info?" "+MNS.info:""} Seuls les matchs à domicile à venir sont pris en compte (hors matchs amicaux). ${S} match(s) déjà à jour.</p>
+  <h3>Modifications de date ou d'heure (${C.length})</h3>${C.length?T(C):'<p class="meta">Aucune.</p>'}
+  <h3>Nouveaux matchs (${N.length})</h3>${N.length?T(N)+`<p class="meta">Type par défaut : ${esc(MNT[mnTypesSite(N[0].site_id)[0]])} (modifiable ensuite). Les matchs à date « indicative » sont décochés : leur date n'est pas encore fixée par la ligue.</p>`:'<p class="meta">Aucun.</p>'}
+  ${MNS.manquants&&MNS.manquants.length?`<h3>Présents ici mais absents du calendrier en ligne (${MNS.manquants.length})</h3><p class="meta">Match reporté, annulé ou nom différent : à vérifier à la main, rien n'est modifié.</p><ul class="meta">${MNS.manquants.map(x=>`<li>${esc(mnDd(mnD(x)))} – ${esc(siteN(x.site_id))} – ${esc(x.libelle)}</li>`).join("")}</ul>`:""}`}
+document.addEventListener("change",e=>{const t=e.target;if(t.dataset&&t.dataset.sy!==undefined){const o=MNS[+t.dataset.sy];if(o)o.on=t.checked}});
+async function mnSyncGo(){const L=MNS.filter(o=>o.on&&o.kind!=="same");if(!L.length){$("mi_m").textContent="Aucune ligne sélectionnée.";return}
+ for(const o of L.filter(o=>o.kind==="chg")){const p={date_match:o.date_match};if(o.heure)p.heure=o.heure;const r=await sb.from("mn_manifestations").update(p).eq("id",o.ex.id);if(r.error){$("mi_m").textContent=errMsg(r.error);return}}
+ const nw=L.filter(o=>o.kind==="new").map(o=>({site_id:o.site_id,date_match:o.date_match,heure:o.heure,libelle:o.libelle,competition:o.competition,journee:o.journee,type:o.type,statut:"prevue"}));
+ if(nw.length){const r=await sb.from("mn_manifestations").upsert(nw,{onConflict:"site_id,date_match,libelle",ignoreDuplicates:true});if(r.error){$("mi_m").textContent=errMsg(r.error);return}}
  $("dMi").close();await mnLoad();MN.vue="man";renderMn()}
 
 // ----- contrôles terminés / en cours -----
@@ -168,11 +206,12 @@ async function mnChange(e){const t=e.target;
  if(t.id==="mn_all"){MN.all=t.checked;renderMn();return}
  const ct=t.closest("[data-ct]");if(ct&&t.dataset.f){const v=t.value===""?null:(t.dataset.f==="bon_commande"?t.value.trim():+t.value);const r=await sb.from("mn_contrats").update({[t.dataset.f]:v}).eq("id",ct.dataset.ct);if(r.error){alert(errMsg(r.error));return}await mnLoad();return}
  const pc=t.closest("[data-pc]");if(pc&&t.dataset.f==="montant"){const r=await sb.from("mn_penalites").update({montant:t.value===""?null:+t.value}).eq("code",pc.dataset.pc);if(r.error)alert(errMsg(r.error));else{const p=MN.pen.find(x=>x.code===pc.dataset.pc);if(p)p.montant=t.value===""?null:+t.value}return}
- if(t.id==="mn_file"&&t.files[0]){const f=t.files[0];t.value="";mnImportFile(f);return}}
+ if(t.id==="mn_file"&&t.files[0]){const f=t.files[0];t.value="";mnImportFile(f);return}
+ if(t.id==="mn_htmlf"&&t.files.length){const fs=[...t.files];t.value="";mnSync(fs);return}}
 document.addEventListener("change",e=>{const t=e.target;if(!t.dataset||t.dataset.ii===undefined)return;const o=MNI[+t.dataset.ii];if(!o)return;
  if(t.dataset.k==="on")o.on=t.checked;else if(t.dataset.k==="site_id"){o.site_id=+t.value||null;if(o.site_id){o.type=mnTypesSite(o.site_id)[0];o.dup=MN.man.some(x=>x.site_id==o.site_id&&x.date_match===o.date_match);o.on=!o.dup}mnImpRender()}else if(t.dataset.k==="type")o.type=t.value});
-function mnClick(e){const a=e.target.closest("[data-ctl],[data-me],#mn_new,#mn_imp");if(!a)return;
- if(a.id==="mn_new")return mnEditMan(0);if(a.id==="mn_imp")return $("mn_file").click();if(a.dataset.me)return mnEditMan(a.dataset.me);
+function mnClick(e){const a=e.target.closest("[data-ctl],[data-me],#mn_new,#mn_imp,#mn_sync,#mn_html");if(!a)return;
+ if(a.id==="mn_new")return mnEditMan(0);if(a.id==="mn_imp")return $("mn_file").click();if(a.id==="mn_sync")return mnSync();if(a.id==="mn_html")return $("mn_htmlf").click();if(a.dataset.me)return mnEditMan(a.dataset.me);
  const [mid,ph]=a.dataset.ctl.split("|");mnOpen(+mid,ph)}
 
 // ---------- contrôle sur le terrain ----------

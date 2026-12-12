@@ -1,0 +1,197 @@
+{
+ "maj": "2026-12-12T12:39:55.643Z",
+ "sources": {
+  "mhr": {
+   "ok": true,
+   "n": 9,
+   "maj": "2026-12-12T12:39:55.620Z"
+  },
+  "mhsc": {
+   "ok": true,
+   "n": 11,
+   "maj": "2026-12-12T12:39:55.630Z"
+  }
+ },
+ "matchs": [
+  {
+   "club": "mhr",
+   "date": "2026-12-12",
+   "heure": null,
+   "adversaire": "Vodacom Bulls",
+   "competition": "Champions Cup",
+   "journee": null,
+   "approx": false
+  },
+  {
+   "club": "mhsc",
+   "date": "2026-12-19",
+   "heure": "15:30",
+   "adversaire": "La Tamponnaise",
+   "competition": "Coupe de France",
+   "journee": null,
+   "approx": false
+  },
+  {
+   "club": "mhr",
+   "date": "2026-12-27",
+   "heure": null,
+   "adversaire": "Aviron Bayonnais",
+   "competition": "Top 14",
+   "journee": null,
+   "approx": false
+  },
+  {
+   "club": "mhsc",
+   "date": "2027-01-02",
+   "heure": "19:00",
+   "adversaire": "EA Guingamp",
+   "competition": "Ligue 2",
+   "journee": 16,
+   "approx": false
+  },
+  {
+   "club": "mhr",
+   "date": "2027-01-09",
+   "heure": null,
+   "adversaire": "Northampton Saints",
+   "competition": "Champions Cup",
+   "journee": null,
+   "approx": false
+  },
+  {
+   "club": "mhsc",
+   "date": "2027-01-15",
+   "heure": "20:00",
+   "adversaire": "Clermont Foot",
+   "competition": "Ligue 2",
+   "journee": 17,
+   "approx": false
+  },
+  {
+   "club": "mhr",
+   "date": "2027-01-23",
+   "heure": null,
+   "adversaire": "Stade Français",
+   "competition": "Top 14",
+   "journee": null,
+   "approx": true
+  },
+  {
+   "club": "mhsc",
+   "date": "2027-01-29",
+   "heure": "20:00",
+   "adversaire": "Rodez A.F",
+   "competition": "Ligue 2",
+   "journee": 19,
+   "approx": false
+  },
+  {
+   "club": "mhsc",
+   "date": "2027-02-12",
+   "heure": null,
+   "adversaire": "Stade de Reims",
+   "competition": "Ligue 2",
+   "journee": 21,
+   "approx": false
+  },
+  {
+   "club": "mhr",
+   "date": "2027-02-20",
+   "heure": null,
+   "adversaire": "Racing 92",
+   "competition": "Top 14",
+   "journee": null,
+   "approx": true
+  },
+  {
+   "club": "mhsc",
+   "date": "2027-02-26",
+   "heure": null,
+   "adversaire": "Laval",
+   "competition": "Ligue 2",
+   "journee": 23,
+   "approx": false
+  },
+  {
+   "club": "mhsc",
+   "date": "2027-03-05",
+   "heure": null,
+   "adversaire": "FC Annecy",
+   "competition": "Ligue 2",
+   "journee": 24,
+   "approx": false
+  },
+  {
+   "club": "mhr",
+   "date": "2027-03-20",
+   "heure": null,
+   "adversaire": "ASM Clermont",
+   "competition": "Top 14",
+   "journee": null,
+   "approx": false
+  },
+  {
+   "club": "mhsc",
+   "date": "2027-04-02",
+   "heure": null,
+   "adversaire": "Dunkerque",
+   "competition": "Ligue 2",
+   "journee": 27,
+   "approx": false
+  },
+  {
+   "club": "mhsc",
+   "date": "2027-04-16",
+   "heure": null,
+   "adversaire": "FC Sochaux",
+   "competition": "Ligue 2",
+   "journee": 29,
+   "approx": false
+  },
+  {
+   "club": "mhr",
+   "date": "2027-04-17",
+   "heure": null,
+   "adversaire": "Union Bordeaux Bègles",
+   "competition": "Top 14",
+   "journee": null,
+   "approx": true
+  },
+  {
+   "club": "mhsc",
+   "date": "2027-04-30",
+   "heure": null,
+   "adversaire": "Saint Etienne",
+   "competition": "Ligue 2",
+   "journee": 31,
+   "approx": false
+  },
+  {
+   "club": "mhr",
+   "date": "2027-05-08",
+   "heure": null,
+   "adversaire": "Stade Toulousain",
+   "competition": "Top 14",
+   "journee": null,
+   "approx": true
+  },
+  {
+   "club": "mhsc",
+   "date": "2027-05-14",
+   "heure": null,
+   "adversaire": "Nancy",
+   "competition": "Ligue 2",
+   "journee": 33,
+   "approx": false
+  },
+  {
+   "club": "mhr",
+   "date": "2027-05-29",
+   "heure": null,
+   "adversaire": "RC Vannes",
+   "competition": "Top 14",
+   "journee": null,
+   "approx": true
+  }
+ ]
+}

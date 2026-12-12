@@ -1,0 +1,22 @@
+name: Calendrier des matchs
+on:
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  maj:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node tools/maj_calendrier.js
+      - name: Enregistrer si modifié
+        run: |
+          git config user.name "calendrier-bot"
+          git config user.email "noreply@github.com"
+          git add calendrier_auto.json
+          git diff --cached --quiet || (git commit -m "Calendrier des matchs : mise à jour automatique" && git push)
