@@ -23,3 +23,6 @@ manquent (migration_unique_4_4_0.sql, puis migration_4_6_0.sql, puis migration_4
 clair s'il manque une étape précédente et peut être relancé sans risque. Ne relancez plus migration_unique_4_4_0.sql après la
 4.6.0 : il recréerait l'ancienne colonne de durée en heures.
 Faites toujours une sauvegarde avant (Paramètres > Données > Sauvegarde dans l'application).
+
+
+Règle de conception des tableaux : la mise en page des tableaux Tickets et Interventions (colonnes à largeur ajustable, texte sur une ligne avec « … » et infobulle) sert de référence. Tout nouveau tableau (balise <table> avec <thead>) est rendu ajustable automatiquement (voir app.js, « Redimensionnement des colonnes » ; exclusion : attribut data-norz). Les documents du contrôle de ménage sont produits par menage_docs.js (jsPDF).

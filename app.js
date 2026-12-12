@@ -1,4 +1,4 @@
-/* STADES 3M – application – version 4.33.0 */
+/* STADES 3M – application – version 4.34.0 */
 const INVITE=/type=(invite|recovery)/.test(location.hash); // lien d'invitation reçu par e-mail
 const ENVS = window.STADES_ENVS, TITRE0 = document.title;
 function envDuLien(){ // lien d'invitation ou de réinitialisation : la base est déduite de l'émetteur du jeton
@@ -266,15 +266,15 @@ async function exportLocal(btn){const m=$("dmsg"),old=btn.textContent;btn.disabl
     else{const r=await sb.storage.from("photos").download(p.chemin);if(r.error||!r.data)throw new Error("absente");buf=new Uint8Array(await r.data.arrayBuffer());telech++}
     await zip.add("photos/"+p.chemin,buf)}catch(_){manq.push(p.chemin)}}
   m.textContent="Écriture des données…";
-  const hist=((prev&&prev.copies)||[]).concat([{date:new Date().toISOString(),version:"4.33.0",environnement:ENV,tickets:tables.tickets.length,interventions:tables.interventions.length,photos:tables.photos.length-manq.length,photos_ajoutees:telech,cumul:!!prev}]);
-  await zip.add("donnees.json",enc.encode(JSON.stringify({application:"STADES 3M",type:"export-consultable",version:"4.33.0",date:new Date().toISOString(),environnement:ENV,photos_manquantes:manq,copies:hist,tables})));
+  const hist=((prev&&prev.copies)||[]).concat([{date:new Date().toISOString(),version:"4.34.0",environnement:ENV,tickets:tables.tickets.length,interventions:tables.interventions.length,photos:tables.photos.length-manq.length,photos_ajoutees:telech,cumul:!!prev}]);
+  await zip.add("donnees.json",enc.encode(JSON.stringify({application:"STADES 3M",type:"export-consultable",version:"4.34.0",date:new Date().toISOString(),environnement:ENV,photos_manquantes:manq,copies:hist,tables})));
   try{const r=await fetch("consultation/consulter.html");if(r.ok)await zip.add("consulter.html",new Uint8Array(await r.arrayBuffer()))}catch(_){}
   await zip.add("LISEZ-MOI.txt",enc.encode(LISEZ_LOCAL));await zip.end();if(w){await w.close();w=null}if(parts)dlB(new Blob(parts,{type:"application/zip"}),name);
   m.style.color="var(--ok)";m.textContent=`Copie ${prev?"mise à jour":"créée"} : ${tables.tickets.length} ticket(s), ${tables.interventions.length} intervention(s), ${tables.photos.length-manq.length} photo(s)`+(prev?` (${telech} nouvelle(s), ${copiees} reprise(s) de la copie précédente)`:"")+"."+(manq.length?` ${manq.length} photo(s) introuvable(s) (listées dans le fichier).`:"")+" Conservez ce nouveau ZIP ; l'ancien peut être supprimé une fois vérifié."}
  catch(e){if(w)try{await w.abort()}catch(_){}m.style.color="";m.textContent="Copie impossible : "+errMsg(e)}
  btn.disabled=false;btn.textContent=old}
 $("exl").onclick=()=>exportLocal($("exl"));
-$("bkp").onclick=async()=>{const m=$("dmsg");m.style.color="";try{const o={application:"STADES 3M",type:"sauvegarde",version:"4.33.0",date:new Date().toISOString(),tables:{}};for(const t of TBX()){m.textContent="Export : "+t+"…";o.tables[t]=await tbl(t,OB[t]||"id")}
+$("bkp").onclick=async()=>{const m=$("dmsg");m.style.color="";try{const o={application:"STADES 3M",type:"sauvegarde",version:"4.34.0",date:new Date().toISOString(),tables:{}};for(const t of TBX()){m.textContent="Export : "+t+"…";o.tables[t]=await tbl(t,OB[t]||"id")}
  dl(o,`stades3m_sauvegarde_${today()}.json`);m.style.color="var(--ok)";m.textContent="Sauvegarde téléchargée : conservez le fichier en lieu sûr (il contient des données personnelles)."+(PH()?" Les fichiers des photos ne sont pas inclus (seule leur liste l'est) : ils sont dans le stockage Supabase et dans les archives.":"")}catch(e){m.textContent=errMsg(e)}};
 let CAND=null;
 $("acand").onclick=async()=>{$("dmsg").textContent="";const {data,error}=await sb.rpc("archive_candidats",{p_mois_tickets:+$("amt").value,p_mois_audit:+$("ama").value});if(error){$("dmsg").style.color="";$("dmsg").textContent=errMsg(error);return}
@@ -993,7 +993,7 @@ document.querySelectorAll("dialog").forEach(d=>{if(d.id==="dPw")return;d.addEven
 const catOpts=()=>cats.map(c=>`<option value="${c.id}">${esc(c.nom)}</option>`).join("");
 const corpsOpts=cid=>`<option value="">— Choisir un corps d'état —</option>`+corps.filter(x=>x.actif!==false&&x.categorie_id==cid).map(x=>`<option value="${x.id}">${esc(x.nom)}</option>`).join("");
 $("ncat").onchange=()=>$("ncorps").innerHTML=corpsOpts($("ncat").value);
-// ===== COMPTEURS D'EAU (4.33.0) =====
+// ===== COMPTEURS D'EAU (4.34.0) =====
 const CPOK=()=>["admin","responsable","supervision"].includes(role()),canCp=()=>role()==="admin";
 function cpF(c){const sv=$("cp_s").value,t=$("cp_t").value;return(!sv||c.site_id==sv)&&(!t||(t==="c")===!!c.concessionnaire)}
 const CCOLS={
@@ -1309,3 +1309,22 @@ $("cpd").onclick=async e=>{const d=e.target.closest("[data-cpd]");if(d){CPD=+d.d
  const {error}=await sb.from("releves_compteur").update({statut:b.dataset.to,motif:motif||null}).eq("id",b.dataset.rr);if(error){alert(errMsg(error));return}await loadCp();cpDetail(CPCUR)};
 start();
 (function(){var b=document.getElementById("boot");if(b)b.remove()})();
+
+/* ===== Redimensionnement des colonnes de tous les tableaux =====
+   Référence de mise en page : tableaux Tickets / Interventions (colonnes à largeur ajustable, texte sur une ligne avec « … » et infobulle).
+   Tout tableau <table> avec un <thead>, placé dans une zone de l'écran, est rendu ajustable automatiquement : glisser le bord droit d'un titre
+   (double-clic = réinitialiser). Les largeurs sont mémorisées par navigateur. Pour exclure un tableau : data-norz. */
+(function(){const SK=t=>t.classList.contains("rt")||["dtab","utab","atab"].includes(t.id)||t.dataset.norz!==undefined||t.querySelector(":scope>colgroup")||!t.tHead||!t.tHead.rows[0]||t.tHead.rows[0].cells.length<2||[...t.tHead.rows[0].cells].some(c=>c.colSpan>1);
+ const key=t=>{const h=[...t.tHead.rows[0].cells].map(c=>c.textContent.trim()).join("|"),host=t.closest("[id]");return "tw_"+(host?host.id:"")+"_"+h.slice(0,140)};
+ const ap=(t,w)=>{let g=t.querySelector(":scope>colgroup.rzg");if(!g){g=document.createElement("colgroup");g.className="rzg";t.insertBefore(g,t.firstChild)}g.innerHTML=w.map(x=>`<col style="width:${x}px">`).join("");t.style.tableLayout="fixed";t.style.width=w.reduce((a,b)=>a+b,0)+"px"};
+ const rz=t=>{t.dataset.rz="1";t.classList.add("rzt");const k=key(t),th=[...t.tHead.rows[0].cells];let w=null;try{w=JSON.parse(localStorage.getItem(k)||"null")}catch(e){}
+  if(Array.isArray(w)&&w.length===th.length)ap(t,w);else w=null;
+  t.querySelectorAll("tbody td").forEach(td=>{if(!td.title&&!td.querySelector("input,select,textarea,button")){const x=td.textContent.replace(/\s+/g," ").trim();if(x.length>14)td.title=x}});
+  th.forEach((c,i)=>{if(i===th.length-1&&!c.textContent.trim())return;const g=document.createElement("span");g.className="rz2";g.title="Glisser pour ajuster la largeur (double-clic : réinitialiser)";
+   g.onpointerdown=e=>{e.preventDefault();e.stopPropagation();try{g.setPointerCapture(e.pointerId)}catch(_){}
+    const cur=w||th.map(x=>Math.round(x.getBoundingClientRect().width));w=cur.slice();ap(t,w);const x0=e.clientX,w0=w[i];
+    g.onpointermove=ev=>{w[i]=Math.max(48,Math.round(w0+ev.clientX-x0));ap(t,w)};g.onpointerup=g.onpointercancel=()=>{g.onpointermove=g.onpointerup=g.onpointercancel=null;try{localStorage.setItem(k,JSON.stringify(w))}catch(_){}}};
+   g.ondblclick=e=>{e.stopPropagation();w=null;try{localStorage.removeItem(k)}catch(_){}const cg=t.querySelector(":scope>colgroup.rzg");if(cg)cg.remove();t.style.tableLayout="";t.style.width=""};
+   g.onclick=e=>e.stopPropagation();c.appendChild(g)})};
+ let q=0;const run=()=>{q=0;document.querySelectorAll("table:not([data-rz])").forEach(t=>{if(!SK(t))rz(t);else t.dataset.rz="0"})};
+ new MutationObserver(()=>{if(!q)q=requestAnimationFrame(run)}).observe(document.body,{childList:true,subtree:true});run()})();
