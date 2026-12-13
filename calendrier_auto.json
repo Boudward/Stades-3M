@@ -1,10 +1,10 @@
 {
- "maj": "2026-12-12T12:42:01.552Z",
+ "maj": "2026-12-13T19:06:38.944Z",
  "sources": {
   "mhr": {
    "ok": true,
-   "n": 9,
-   "maj": "2026-12-12T12:42:01.482Z"
+   "n": 8,
+   "maj": "2026-12-13T19:06:38.840Z"
   },
   "mhsc": {
    "ok": false,
@@ -14,15 +14,6 @@
   }
  },
  "matchs": [
-  {
-   "club": "mhr",
-   "date": "2026-12-12",
-   "heure": null,
-   "adversaire": "Vodacom Bulls",
-   "competition": "Champions Cup",
-   "journee": null,
-   "approx": false
-  },
   {
    "club": "mhsc",
    "date": "2026-12-19",
