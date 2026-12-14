@@ -38,12 +38,20 @@ button:disabled{opacity:.5}
    <div class="mute">La position de ce compteur n'est pas encore enregistrée. Si vous êtes à côté du compteur, vous pouvez l'enregistrer.</div>
    <button id="gob" type="button" style="background:#fff;color:var(--accent);border:1px solid var(--accent);margin-top:10px">📍 Enregistrer la position du compteur</button>
    <div id="gm" class="msg hide" role="status"></div></div>
+  <div id="gf" class="hide" style="margin-top:16px;padding:12px;border:1px dashed var(--line);border-radius:10px">
+   <div class="mute" id="gft"></div>
+   <button id="gfo" type="button" style="background:#fff;color:var(--accent);border:1px solid var(--accent);margin-top:10px">🗺️ Voir / corriger la position du compteur</button>
+   <div id="gfw" class="hide"><div id="gfm" style="height:300px;margin-top:10px;border-radius:10px"></div>
+    <div class="mute" id="gfa" style="margin-top:6px"></div>
+    <button id="gfg" type="button" style="background:#fff;color:var(--accent);border:1px solid var(--accent);margin-top:8px">📍 Ma position actuelle</button>
+    <button id="gfs" type="button" style="margin-top:8px">✔ Enregistrer la position du repère rouge</button>
+    <div id="gfx" class="msg hide" role="status"></div></div></div>
   <button id="go" type="submit">Envoyer le relevé</button>
   <div id="pend" class="msg wr hide" role="status"></div><div id="m" class="msg hide" role="status"></div>
   <small>Pour limiter les abus, un identifiant aléatoire propre à votre navigateur est enregistré avec le relevé (aucune donnée personnelle, ni numéro de téléphone, ni position).</small>
  </form>
 </main>
-<script src="lib/supabase.min.js"></script><script src="config.js"></script>
+<script src="lib/supabase.min.js"></script><script src="minimap.js"></script><script src="config.js"></script>
 <script>
 (async()=>{
 const $=id=>document.getElementById(id),TST=new URLSearchParams(location.search).get("e")==="test",E=window.STADES_ENVS&&window.STADES_ENVS[TST?"test":"prod"];if(TST){$("tst").classList.remove("hide");$("bk").href="scan.html?e=test"}
@@ -112,5 +120,25 @@ $("gob").onclick=()=>{const g=(t,k)=>{const m=$("gm");m.className="msg "+k;m.tex
  navigator.geolocation.getCurrentPosition(async p=>{try{const {data,error}=await sb.rpc("compteur_geoloc",{p_token:tok,p_lat:+p.coords.latitude.toFixed(6),p_lng:+p.coords.longitude.toFixed(6),p_appareil:app});if(error)throw error;
    if(data&&data.ok){g("Position du compteur enregistrée, merci.","ok");c.geo=true;setTimeout(()=>$("geo").classList.add("hide"),2500)}else{g((data&&data.message)||"Enregistrement impossible.","ko");$("gob").disabled=false}}catch(e){g("Enregistrement impossible : vérifiez votre connexion.","ko");$("gob").disabled=false}},
   ()=>{g("Position refusée ou introuvable. Vérifiez que la localisation est activée.","ko");$("gob").disabled=false},{enableHighAccuracy:true,timeout:20000,maximumAge:0})};
+
+// Position avec vue satellite : réservée aux appareils validés (« fiables »)
+let PO=null,GM=null;
+async function posInit(){if(!window.MiniMap||hors)return;try{const {data}=await sb.rpc("compteur_position",{p_token:tok,p_appareil:app});if(!data||!data.fiable)return;PO=data;$("geo").classList.add("hide");$("gf").classList.remove("hide");
+ $("gft").textContent=data.lat!=null?"La position de ce compteur est enregistrée. Vous pouvez la vérifier sur la vue satellite et la corriger.":"La position de ce compteur n'est pas encore enregistrée."}catch(e){}}
+const gx=(t,k)=>{const m=$("gfx");m.className="msg "+k;m.textContent=t};
+function gfGps(){if(!navigator.geolocation){gx("Géolocalisation indisponible sur cet appareil.","ko");return}
+ gx("Recherche de la position… (autorisez l'accès à la position si votre téléphone le demande)","wr");$("gfg").disabled=true;
+ navigator.geolocation.getCurrentPosition(p=>{$("gfg").disabled=false;const a=p.coords.accuracy||0;GM.setGps(p.coords.latitude,p.coords.longitude,a);GM.setCenter(p.coords.latitude,p.coords.longitude,19);
+  gx("","wr");$("gfx").classList.add("hide");$("gfa").textContent=`Point bleu : position du téléphone (précision ± ${Math.round(a)} m). À l'intérieur d'un bâtiment elle peut être fausse : faites glisser la carte pour placer le repère rouge exactement sur le compteur.`},
+  ()=>{$("gfg").disabled=false;gx("Position refusée ou introuvable. Vous pouvez quand même placer le repère à la main.","ko")},{enableHighAccuracy:true,timeout:25000,maximumAge:0})}
+$("gfo").onclick=()=>{$("gfo").classList.add("hide");$("gfw").classList.remove("hide");
+ if(!GM){const has=PO&&PO.lat!=null;GM=MiniMap($("gfm"),{lat:has?PO.lat:43.6107,lng:has?PO.lng:3.8767,z:has?19:15});
+  if(has){GM.setGps(null);$("gfa").textContent="Repère rouge : position actuellement enregistrée. « Ma position actuelle » affiche celle du téléphone (point bleu) pour comparer ; faites glisser la carte pour corriger."}else gfGps()}};
+$("gfg").onclick=gfGps;
+$("gfs").onclick=async()=>{const p=GM.center();$("gfs").disabled=true;gx("Enregistrement…","wr");
+ try{const {data,error}=await sb.rpc("compteur_geoloc",{p_token:tok,p_lat:+p.lat.toFixed(6),p_lng:+p.lng.toFixed(6),p_appareil:app});if(error)throw error;
+  if(data&&data.ok){PO.lat=p.lat;PO.lng=p.lng;c.geo=true;gx("Position du compteur enregistrée, merci.","ok");$("gft").textContent="La position de ce compteur est enregistrée."}else gx((data&&data.message)||"Enregistrement impossible.","ko")}
+ catch(e){gx("Enregistrement impossible : vérifiez votre connexion.","ko")}finally{$("gfs").disabled=false}};
+window.__gm=()=>GM;posInit();
 })();
 </script></body></html>
