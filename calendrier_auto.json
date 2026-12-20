@@ -1,10 +1,10 @@
 {
- "maj": "2026-12-13T19:06:38.944Z",
+ "maj": "2026-12-20T10:10:06.017Z",
  "sources": {
   "mhr": {
    "ok": true,
    "n": 8,
-   "maj": "2026-12-13T19:06:38.840Z"
+   "maj": "2026-12-20T10:10:05.931Z"
   },
   "mhsc": {
    "ok": false,
@@ -14,15 +14,6 @@
   }
  },
  "matchs": [
-  {
-   "club": "mhsc",
-   "date": "2026-12-19",
-   "heure": "15:30",
-   "adversaire": "La Tamponnaise",
-   "competition": "Coupe de France",
-   "journee": null,
-   "approx": false
-  },
   {
    "club": "mhr",
    "date": "2026-12-27",
