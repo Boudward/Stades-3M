@@ -1,5 +1,5 @@
-/* STADES 3M – version 4.37.0 – service worker : la page de relevé (QR code) reste utilisable sans réseau */
-const C="stades-pwa-v3",FILES=["index.html","app.js","style.css","qr.js","menage.js","menage_docs.js","calsrc.js","lib/jspdf.umd.min.js","favicon.png","favicon.ico","app.webmanifest","releve.html","scan.html","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png","config.js","minimap.js","lib/supabase.min.js"],PRE=["lib/jsQR/jsQR.js","lib/jsQR/dist/jsQR.js","lib/jsQR/jsQR.min.js","lib/jsQR/dist/jsQR.min.js","lib/jsQR/package/dist/jsQR.js"];
+/* STADES 3M – version 4.37.1 – service worker : la page de relevé (QR code) reste utilisable sans réseau */
+const C="stades-pwa-v3",FILES=["index.html","app.js","style.css","qr.js","menage.js","menage_docs.js","calsrc.js","lib/jspdf.umd.min.js","favicon.png","favicon.ico","app-180.png","app-192.png","app-512.png","app.webmanifest","releve.html","scan.html","manifest.webmanifest","icon-180.png","icon-192.png","icon-512.png","config.js","minimap.js","lib/supabase.min.js"],PRE=["lib/jsQR/jsQR.js","lib/jsQR/dist/jsQR.js","lib/jsQR/jsQR.min.js","lib/jsQR/dist/jsQR.min.js","lib/jsQR/package/dist/jsQR.js"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(FILES.concat(PRE).map(f=>c.add(f).catch(()=>{})))).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{const q=e.request,u=new URL(q.url);
